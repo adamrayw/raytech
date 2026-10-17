@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Raytech — Technology that works for you',
-  description: 'Raytech builds a focused ecosystem of digital products for thinking clearly, moving faster, and doing more with less.',
+  title: 'Raytech Monitor — Know when something breaks',
+  description: 'Simple monitoring for websites and APIs. Know when something breaks.',
   generator: 'v0.app',
   icons: {
     icon: [
