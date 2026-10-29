@@ -88,6 +88,9 @@ export default function Page() {
             <a className="transition-colors hover:text-white" href="#contact">
               {t.nav.contact}
             </a>
+            <a className="transition-colors hover:text-white" href="/terms">
+              {locale === 'id' ? 'Kebijakan' : 'Policies'}
+            </a>
             <a className="transition-colors hover:text-white" href="#labs">
               {t.nav.labs}
             </a>
@@ -170,6 +173,18 @@ export default function Page() {
               >
                 {t.nav.contact}
               </a>
+              <div className="py-2 border-y border-white/10 flex flex-col gap-1.5 font-mono text-xs">
+                <span className="text-white/40 text-[10px] uppercase tracking-wider">{locale === 'id' ? 'Kebijakan Layanan' : 'Legal Policies'}</span>
+                <a href="/terms" onClick={() => setMobileMenuOpen(false)} className="text-white/70 hover:text-cyan-300">
+                  {locale === 'id' ? 'Syarat & Ketentuan' : 'Terms of Service'}
+                </a>
+                <a href="/privacy" onClick={() => setMobileMenuOpen(false)} className="text-white/70 hover:text-cyan-300">
+                  {locale === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy'}
+                </a>
+                <a href="/refund" onClick={() => setMobileMenuOpen(false)} className="text-white/70 hover:text-cyan-300">
+                  {locale === 'id' ? 'Kebijakan Refund' : 'Refund Policy'}
+                </a>
+              </div>
               <a
                 href="#labs"
                 onClick={() => setMobileMenuOpen(false)}
@@ -808,7 +823,7 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-12 gap-y-6 text-sm text-white/60 ">
+            <div className="grid grid-cols-2 gap-x-12 gap-y-6 text-sm text-white/60 sm:grid-cols-3">
               <div>
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
                   {t.footer.productsTitle}
@@ -839,7 +854,37 @@ export default function Page() {
                 </div>
               </div>
 
-
+              <div>
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
+                  {t.footer.legalTitle}
+                </p>
+                <div className="space-y-2">
+                  <a
+                    className="block text-xs text-white/70 transition-colors hover:text-cyan-300"
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.contact.termsLink}
+                  </a>
+                  <a
+                    className="block text-xs text-white/70 transition-colors hover:text-cyan-300"
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.contact.privacyLink}
+                  </a>
+                  <a
+                    className="block text-xs text-white/70 transition-colors hover:text-cyan-300"
+                    href="/refund"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.contact.refundLink}
+                  </a>
+                </div>
+              </div>
 
               <div>
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
