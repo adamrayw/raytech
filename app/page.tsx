@@ -6,11 +6,9 @@ import {
   Menu, 
   X, 
   Check, 
-  ShieldCheck, 
   Mail, 
   Phone, 
   MapPin, 
-  Clock, 
   ExternalLink, 
   Activity, 
   Globe2, 
@@ -255,7 +253,7 @@ export default function Page() {
         </div>
 
         {/* Metrics Row */}
-        <div className="mt-16 grid grid-cols-1 border-y border-white/10 sm:grid-cols-3">
+        <div className="mt-16 grid grid-cols-1 border-y border-white/10 ">
           <div className="py-5 text-sm text-white/45 sm:py-7">
             <span className="mr-2 text-lg tracking-tight text-white">{t.hero.stat1Number}</span> {t.hero.stat1Label}
           </div>
@@ -626,131 +624,6 @@ export default function Page() {
         </div>
       </section>
 
-      {/* 5. CONTACT & BUSINESS INFORMATION (A2 - Duitku Merchant Verification Requirement) */}
-      <section id="contact" className="border-t border-white/[0.07] bg-[#0d1117]">
-        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
-          <div className="max-w-3xl">
-            <SectionLabel>{t.contact.label}</SectionLabel>
-            <h2 className="mt-5 text-3xl font-medium tracking-tight sm:text-5xl">
-              {t.contact.title}
-            </h2>
-            <p className="mt-4 text-base leading-7 text-white/60">
-              {t.contact.subtitle}
-            </p>
-          </div>
-
-          {/* Contact Details Grid */}
-          <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Box 1: Support Email */}
-            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30">
-              <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
-                <Mail className="size-5" />
-              </div>
-              <h3 className="text-base font-medium text-white">{t.contact.supportEmailTitle}</h3>
-              <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.supportEmailDesc}</p>
-              <div className="mt-4 pt-4 border-t border-white/10">
-                <a
-                  href={`mailto:${businessInfo.supportEmail}`}
-                  className="font-mono text-xs text-cyan-300 hover:underline block break-all font-semibold"
-                >
-                  {businessInfo.supportEmail}
-                </a>
-              </div>
-            </div>
-
-            {/* Box 2: Support Phone */}
-            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30">
-              <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
-                <Phone className="size-5" />
-              </div>
-              <h3 className="text-base font-medium text-white">{t.contact.supportPhoneTitle}</h3>
-              <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.supportPhoneDesc}</p>
-              <div className="mt-4 pt-4 border-t border-white/10">
-                <a
-                  href={`tel:${businessInfo.supportPhone.replace(/[^0-9+]/g, '')}`}
-                  className="font-mono text-xs text-cyan-300 hover:underline block font-semibold"
-                >
-                  {businessInfo.supportPhone}
-                </a>
-              </div>
-            </div>
-
-            {/* Box 3: Business Address */}
-            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30">
-              <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
-                <MapPin className="size-5" />
-              </div>
-              <h3 className="text-base font-medium text-white">{t.contact.addressTitle}</h3>
-              <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.addressDesc}</p>
-              <div className="mt-4 pt-4 border-t border-white/10">
-                <address className="not-italic font-mono text-xs text-white/80 leading-5">
-                  {businessInfo.businessAddress}<br />
-                  {businessInfo.city}, {businessInfo.province} {businessInfo.postalCode}<br />
-                  {businessInfo.country}
-                </address>
-              </div>
-            </div>
-
-            {/* Box 4: Operating Hours */}
-            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30">
-              <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
-                <Clock className="size-5" />
-              </div>
-              <h3 className="text-base font-medium text-white">{t.contact.operatingHoursTitle}</h3>
-              <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.operatingHoursDesc}</p>
-              <div className="mt-4 pt-4 border-t border-white/10">
-                <p className="font-mono text-xs text-cyan-300 font-semibold">
-                  {businessInfo.operatingHours}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Legal Compliance Banner */}
-          <div className="mt-12 border border-white/10 bg-[#080a0d] p-6 sm:p-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
-                <div className="flex items-center gap-2 text-cyan-300 text-xs font-mono uppercase tracking-wider mb-2">
-                  <ShieldCheck className="size-4" />
-                  <span>{t.contact.legalLinksTitle}</span>
-                </div>
-                <p className="text-xs leading-6 text-white/60 max-w-2xl">
-                  {t.contact.paymentNotice}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
-                <a
-                  href="https://monitor.raytech.cloud/terms"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/80 hover:text-cyan-300 underline underline-offset-4"
-                >
-                  {t.contact.termsLink}
-                </a>
-                <span className="text-white/20">•</span>
-                <a
-                  href="https://monitor.raytech.cloud/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/80 hover:text-cyan-300 underline underline-offset-4"
-                >
-                  {t.contact.privacyLink}
-                </a>
-                <span className="text-white/20">•</span>
-                <a
-                  href="https://monitor.raytech.cloud/refund"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/80 hover:text-cyan-300 underline underline-offset-4"
-                >
-                  {t.contact.refundLink}
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 6. DESIGN PHILOSOPHY SECTION */}
       <section className="border-t border-white/[0.07] bg-[#080a0d]">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
@@ -828,6 +701,81 @@ export default function Page() {
         </div>
       </section>
 
+      {/* 7. CONTACT & BUSINESS INFORMATION (Positioned immediately above footer) */}
+      <section id="contact" className="border-t border-white/[0.07] bg-[#0d1117]">
+        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
+          <div className="max-w-3xl">
+            <SectionLabel>{t.contact.label}</SectionLabel>
+            <h2 className="mt-5 text-3xl font-medium tracking-tight sm:text-4xl">
+              {t.contact.title}
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-white/60">
+              {t.contact.subtitle}
+            </p>
+          </div>
+
+          {/* Contact Details Grid (3-column layout) */}
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Box 1: Support Email */}
+            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30 flex flex-col justify-between">
+              <div>
+                <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
+                  <Mail className="size-5" />
+                </div>
+                <h3 className="text-base font-medium text-white">{t.contact.supportEmailTitle}</h3>
+                <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.supportEmailDesc}</p>
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/10">
+                <a
+                  href={`mailto:${businessInfo.supportEmail}`}
+                  className="font-mono text-xs text-cyan-300 hover:underline block break-all font-semibold"
+                >
+                  {businessInfo.supportEmail}
+                </a>
+              </div>
+            </div>
+
+            {/* Box 2: Official Phone / WhatsApp */}
+            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30 flex flex-col justify-between">
+              <div>
+                <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
+                  <Phone className="size-5" />
+                </div>
+                <h3 className="text-base font-medium text-white">{t.contact.supportPhoneTitle}</h3>
+                <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.supportPhoneDesc}</p>
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/10">
+                <a
+                  href={businessInfo.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono text-xs text-cyan-300 hover:underline block font-semibold"
+                >
+                  {businessInfo.supportPhone}
+                </a>
+              </div>
+            </div>
+
+            {/* Box 3: Operating Business Address */}
+            <div className="border border-white/[0.12] bg-[#11161d] p-6 transition-colors hover:border-cyan-300/30 flex flex-col justify-between">
+              <div>
+                <div className="flex size-10 items-center justify-center rounded border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 mb-5">
+                  <MapPin className="size-5" />
+                </div>
+                <h3 className="text-base font-medium text-white">{t.contact.addressTitle}</h3>
+                <p className="mt-2 text-xs leading-5 text-white/50">{t.contact.addressDesc}</p>
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/10">
+                <address className="not-italic font-mono text-xs text-white/80 leading-5">
+                  {businessInfo.businessAddress}<br />
+                  {businessInfo.country}
+                </address>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 8. FOOTER */}
       <footer className="border-t border-white/10 bg-[#080a0d]">
         <div className="mx-auto flex max-w-7xl flex-col gap-12 px-6 py-16 lg:px-10">
@@ -860,7 +808,7 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-12 gap-y-6 text-sm text-white/60 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-12 gap-y-6 text-sm text-white/60 ">
               <div>
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
                   {t.footer.productsTitle}
@@ -891,37 +839,7 @@ export default function Page() {
                 </div>
               </div>
 
-              <div>
-                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
-                  {t.footer.legalTitle}
-                </p>
-                <div className="space-y-2">
-                  <a
-                    className="block text-xs text-white/70 transition-colors hover:text-cyan-300"
-                    href="https://monitor.raytech.cloud/terms"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.contact.termsLink}
-                  </a>
-                  <a
-                    className="block text-xs text-white/70 transition-colors hover:text-cyan-300"
-                    href="https://monitor.raytech.cloud/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.contact.privacyLink}
-                  </a>
-                  <a
-                    className="block text-xs text-white/70 transition-colors hover:text-cyan-300"
-                    href="https://monitor.raytech.cloud/refund"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.contact.refundLink}
-                  </a>
-                </div>
-              </div>
+
 
               <div>
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
