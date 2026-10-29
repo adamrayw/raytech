@@ -70,7 +70,7 @@ export default function PrivacyPage() {
           4. Keamanan &amp; Hak Pengguna
         </h2>
         <p className="text-white/70 leading-relaxed m-0">
-          Data Anda dilindungi dengan enkripsi transit TLS modern, keamanan database terkontrol, dan pembatasan akses ketat. Anda memiliki hak untuk meminta pembaruan data atau penghapusan permanen akun Anda kapan saja dengan menghubungi <code>alerts@raytech.cloud</code>.
+          Data Anda dilindungi dengan enkripsi transit TLS modern, keamanan database terkontrol, dan pembatasan akses ketat. Anda memiliki hak untuk meminta pembaruan data atau penghapusan permanen akun Anda kapan saja dengan menghubungi <code>support@raytech.cloud</code>.
         </p>
       </section>
     </LegalShell>

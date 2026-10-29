@@ -78,7 +78,7 @@ export default function TermsPage() {
           5. Hukum yang Berlaku
         </h2>
         <p className="text-white/70 leading-relaxed m-0">
-          Syarat dan Ketentuan ini tunduk pada hukum negara Republik Indonesia. Segala pertanyaan atau koordinasi administratif dapat dikomunikasikan melalui email <code>alerts@raytech.cloud</code> atau kontak resmi di bagian Bantuan &amp; Kontak.
+          Syarat dan Ketentuan ini tunduk pada hukum negara Republik Indonesia. Segala pertanyaan atau koordinasi administratif dapat dikomunikasikan melalui email <code>support@raytech.cloud</code> atau kontak resmi di bagian Bantuan &amp; Kontak.
         </p>
       </section>
     </LegalShell>

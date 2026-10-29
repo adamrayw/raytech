@@ -75,7 +75,7 @@ export default function RefundPage() {
           Untuk mengajukan permohonan pengembalian dana, kirimkan email resmi ke:
         </p>
         <div className="p-4 rounded border border-white/10 bg-white/[0.03] text-xs font-mono space-y-1">
-          <p className="m-0 text-cyan-300 font-semibold">Email: alerts@raytech.cloud</p>
+          <p className="m-0 text-cyan-300 font-semibold">Email: support@raytech.cloud</p>
           <p className="m-0 text-white/60">Subjek: [PERMOHONAN REFUND] - Nomor Invoice / Email Akun</p>
           <p className="m-0 text-white/60">Lampirkan: Bukti transfer/screenshot mutasi dan detail kendala.</p>
         </div>
