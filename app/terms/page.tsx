@@ -27,7 +27,11 @@ export default function TermsPage() {
           <a href="https://raytech.cloud" className="text-cyan-300 no-underline hover:underline">
             raytech.cloud
           </a>
-          ) serta seluruh sub-layanan terkait (termasuk <strong>Raytech Monitor</strong> di{' '}
+          ) serta seluruh sub-layanan terkait (termasuk <strong>Raytech Signal</strong> di{' '}
+          <a href="https://stock.raytech.cloud" className="text-cyan-300 no-underline hover:underline">
+            stock.raytech.cloud
+          </a>{' '}
+          dan <strong>Raytech Monitor</strong> di{' '}
           <a href="https://monitor.raytech.cloud" className="text-cyan-300 no-underline hover:underline">
             monitor.raytech.cloud
           </a>
@@ -40,7 +44,7 @@ export default function TermsPage() {
           2. Sifat Layanan &amp; Ruang Lingkup Operasional
         </h2>
         <p className="text-white/70 leading-relaxed m-0">
-          Raytech menyediakan perangkat lunak cloud terdesentralisasi, analitik sistem, dan platform pemantauan ketersediaan waktu nyata (uptime checking, pemantauan SSL/TLS, cron heartbeat signals, dan status pages publik).
+          Raytech menaungi ekosistem solusi cloud dan analitik cerdas yang mencakup platform analitik intelijen pasar saham (<strong>Raytech Signal</strong>) serta platform pemantauan keandalan infrastruktur dan ketersediaan waktu nyata (<strong>Raytech Monitor</strong>: HTTP/HTTPS uptime checking, validasi SSL/TLS, sinyal heartbeat cron, dan status pages publik).
         </p>
         <p className="text-white/70 leading-relaxed m-0">
           Layanan disediakan secara profesional atas dasar <strong>&quot;upaya terbaik&quot; (best-effort)</strong> dengan infrastruktur server berkecepatan tinggi yang dirancang untuk ketersediaan tinggi tanpa henti.
