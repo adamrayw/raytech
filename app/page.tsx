@@ -127,13 +127,11 @@ export default function Page() {
             </div>
 
             <a
-              href="https://monitor.raytech.cloud"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 border border-white/20 px-3.5 py-2 text-xs font-medium transition-colors hover:border-cyan-300/60 hover:text-cyan-200"
+              href="#products"
+              className="hidden sm:inline-flex items-center gap-1.5 border border-cyan-300/40 bg-cyan-300/10 px-3.5 py-2 text-xs font-medium text-cyan-300 transition-colors hover:bg-cyan-300/20"
             >
-              <span>{t.nav.signIn}</span>
-              <ArrowUpRight className="size-3.5 text-cyan-300" />
+              <span>{t.nav.exploreBtn}</span>
+              <ArrowUpRight className="size-3.5" />
             </a>
 
             {/* Mobile Menu Toggle Button */}
@@ -194,14 +192,27 @@ export default function Page() {
               </a>
               <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
                 <a
+                  href="https://stock.raytech.cloud"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between border border-cyan-300/30 bg-cyan-300/10 px-4 py-2.5 text-sm font-medium text-cyan-200 hover:bg-cyan-300/20"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="size-1.5 rounded-full bg-cyan-300 animate-pulse" />
+                    Raytech Signal
+                  </span>
+                  <ArrowUpRight className="size-4 text-cyan-300" />
+                </a>
+                <a
                   href="https://monitor.raytech.cloud"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 border border-cyan-300/40 bg-cyan-300/10 py-2.5 text-center text-sm font-medium text-cyan-200 hover:bg-cyan-300/20"
+                  className="flex items-center justify-between border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white/90 hover:border-cyan-300/40 hover:text-cyan-200"
                 >
-                  <span>{t.nav.signIn}</span>
-                  <ArrowUpRight className="size-4" />
+                  <span>Raytech Monitor</span>
+                  <ArrowUpRight className="size-4 text-cyan-300" />
                 </a>
               </div>
             </div>
