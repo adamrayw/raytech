@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             <strong>Resend, Inc.:</strong> Pengiriman email transaksional dan konfirmasi faktur.
           </li>
           <li>
-            <strong>PT Duitku Cyber Global (Duitku):</strong> Pemrosesan transaksi pembayaran resmi berizin Bank Indonesia.
+            <strong>QRISGate:</strong> Pemrosesan transaksi pembayaran melalui QRIS.
           </li>
         </ul>
       </section>

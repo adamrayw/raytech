@@ -65,7 +65,7 @@ export default function TermsPage() {
           4. Ketentuan Pembelian &amp; Paket Berbayar
         </h2>
         <p className="text-white/70 leading-relaxed m-0">
-          Layanan berbayar seperti <strong>Raytech Monitor Pro (Rp49.000 / 30 Hari)</strong> diproses melalui gateway pembayaran resmi terdaftar (<strong>Duitku</strong>) yang mendukung Virtual Account, E-Wallet, dan QRIS.
+          Layanan berbayar seperti <strong>Raytech Monitor Pro (Rp49.000 / 30 Hari)</strong> diproses melalui <strong>QRISGate</strong> dengan metode pembayaran QRIS.
         </p>
         <ul className="list-disc pl-5 space-y-1.5 text-white/70 text-xs">
           <li>

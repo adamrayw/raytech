@@ -639,7 +639,7 @@ export default function Page() {
                   {t.pricing.pro.cta} →
                 </a>
                 <p className="mt-3 text-center text-[11px] font-mono text-white/40">
-                  Checkout aman via QRIS
+                  Secure checkout via QRIS
                 </p>
               </div>
             </div>

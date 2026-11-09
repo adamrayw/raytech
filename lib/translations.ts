@@ -134,7 +134,7 @@ export const translations = {
       termsLink: 'Syarat & Ketentuan Layanan',
       privacyLink: 'Kebijakan Privasi Data',
       refundLink: 'Kebijakan Pengembalian Dana',
-      paymentNotice: 'Transaksi pembayaran paket berbayar diproses secara aman melalui gerbang pembayaran berlisensi (Duitku Sandbox & Xendit). Kami tidak menyimpan data kredensial pembayaran di server kami.',
+      paymentNotice: 'Transaksi pembayaran paket berbayar diproses secara aman melalui QRISGate. Kami tidak menyimpan data kredensial pembayaran di server kami.',
     },
     labs: {
       label: 'Laboratorium R&D',
@@ -290,7 +290,7 @@ export const translations = {
       termsLink: 'Terms of Service',
       privacyLink: 'Privacy Policy',
       refundLink: 'Refund & Cancellation Policy',
-      paymentNotice: 'Paid subscription transactions are handled securely through licensed Indonesian payment gateways (Duitku Sandbox & Xendit). We never store raw payment credentials on our servers.',
+      paymentNotice: 'Paid subscription transactions are handled securely through QRISGate. We never store raw payment credentials on our servers.',
     },
     labs: {
       label: 'R&D Exploration',
