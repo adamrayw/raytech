@@ -23,7 +23,7 @@ export default function RefundPage() {
           1. Prinsip Pembelian Mandiri Tanpa Tagihan Berulang
         </h2>
         <p className="text-white/70 leading-relaxed m-0">
-          Seluruh produk berbayar seperti <strong>Raytech Monitor Pro (Rp49.000 / 30 Hari)</strong> menggunakan skema <strong>pembelian tiket akses mandiri (30-day access pass)</strong>.
+          Seluruh produk berbayar seperti <strong>Raytech Monitor Pro (Rp29.000 / 30 Hari)</strong> menggunakan skema <strong>pembelian tiket akses mandiri (30-day access pass)</strong>.
         </p>
         <ul className="list-disc pl-5 space-y-1.5 text-white/70 text-xs">
           <li>

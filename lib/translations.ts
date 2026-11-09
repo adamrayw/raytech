@@ -88,7 +88,7 @@ export const translations = {
       pro: {
         badge: 'REKOMENDASI OPERASIONAL',
         name: 'Raytech Monitor Pro',
-        price: 'Rp49.000',
+        price: 'Rp29.000',
         period: '/ 30 hari',
         description: 'Kemampuan pemantauan tingkat produksi untuk tim pengembang, startup, dan pelaku usaha digital.',
 
@@ -244,7 +244,7 @@ export const translations = {
       pro: {
         badge: 'RECOMMENDED FOR PRODUCTION',
         name: 'Raytech Monitor Pro',
-        price: 'Rp49,000',
+        price: 'Rp29,000',
         period: '/ 30 days',
         description: 'Production-ready reliability monitoring for engineering teams, startups, and digital businesses.',
 

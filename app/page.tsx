@@ -5,7 +5,6 @@ import {
   ArrowUpRight, 
   Menu, 
   X, 
-  Check, 
   Mail, 
   Phone, 
   MapPin, 
@@ -82,9 +81,7 @@ export default function Page() {
             <a className="transition-colors hover:text-white" href="#products">
               {t.nav.products}
             </a>
-            <a className="transition-colors hover:text-white" href="#pricing">
-              {t.nav.pricing}
-            </a>
+
             <a className="transition-colors hover:text-white" href="#contact">
               {t.nav.contact}
             </a>
@@ -157,13 +154,7 @@ export default function Page() {
               >
                 {t.nav.products}
               </a>
-              <a
-                href="#pricing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 text-white/80 hover:text-cyan-300"
-              >
-                {t.nav.pricing}
-              </a>
+
               <a
                 href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
@@ -242,12 +233,7 @@ export default function Page() {
                   {t.hero.exploreProducts}
                   <ArrowUpRight className="size-4 text-cyan-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
                 </a>
-                <a
-                  href="#pricing"
-                  className="pb-1 text-sm text-cyan-300/80 transition-colors hover:text-cyan-200 underline decoration-cyan-300/40 hover:decoration-cyan-300"
-                >
-                  {t.hero.viewPricing}
-                </a>
+
               </div>
             </div>
           </div>
@@ -504,13 +490,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
-                  <a
-                    href="#pricing"
-                    className="group inline-flex items-center gap-2 border-b border-cyan-300/60 pb-1 text-sm font-medium text-cyan-200 transition-colors hover:border-cyan-300 hover:text-white"
-                  >
-                    {t.hero.viewPricing} →
-                  </a>
+                <div className="mt-10 flex flex-wrap items-center justify-end gap-4 border-t border-white/10 pt-6">
                   <a
                     href="https://monitor.raytech.cloud"
                     target="_blank"
@@ -527,125 +507,6 @@ export default function Page() {
         </div>
       </section>
 
-      {/* 4. PRICING SECTION (Dedicated Raytech Monitor Plans) */}
-      <section id="pricing" className="border-t border-white/[0.07] bg-[#080a0d]">
-        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
-          <div className="mx-auto max-w-3xl text-center">
-            <SectionLabel>{t.pricing.label}</SectionLabel>
-            <h2 className="mt-4 text-3xl font-medium tracking-tight sm:text-5xl">
-              {t.pricing.title}
-            </h2>
-            <p className="mt-4 text-sm sm:text-base leading-7 text-white/60">
-              {t.pricing.subtitle}
-            </p>
-          </div>
-
-          {/* Pricing Grid */}
-          <div className="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-2 max-w-5xl mx-auto">
-            {/* PLAN 1: FREE */}
-            <div className="flex flex-col justify-between border border-white/[0.14] bg-[#0d1117] p-8 sm:p-10 transition-all hover:border-white/30">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] tracking-wider uppercase px-2.5 py-1 rounded bg-white/[0.05] border border-white/10 text-white/60">
-                    {t.pricing.free.badge}
-                  </span>
-                  <span className="font-mono text-xs text-white/40">RAYTECH MONITOR</span>
-                </div>
-                <h3 className="mt-6 text-2xl font-medium text-white">
-                  {t.pricing.free.name}
-                </h3>
-                <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-4xl sm:text-5xl font-semibold tracking-tight text-white">
-                    {t.pricing.free.price}
-                  </span>
-                  <span className="font-mono text-xs text-white/40">
-                    {t.pricing.free.period}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm leading-6 text-white/60">
-                  {t.pricing.free.description}
-                </p>
-
-                <ul className="mt-8 space-y-3.5 border-t border-white/10 pt-6 text-sm text-white/75">
-                  {t.pricing.free.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-3">
-                      <Check className="size-4 text-cyan-300 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-10 pt-6 border-t border-white/10">
-                <a
-                  href="https://monitor.raytech.cloud"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full py-3 text-center text-sm font-medium text-white border border-white/20 bg-white/[0.03] transition-colors hover:border-cyan-300 hover:text-cyan-200"
-                >
-                  {t.pricing.free.cta} →
-                </a>
-              </div>
-            </div>
-
-            {/* PLAN 2: PRO */}
-            <div className="relative flex flex-col justify-between border-2 border-cyan-400/40 bg-[#11161d] p-8 sm:p-10 shadow-2xl shadow-cyan-950/30">
-              <div className="absolute -top-3.5 left-8">
-                <span className="bg-cyan-300 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#080a0d] shadow-sm">
-                  {t.pricing.pro.badge}
-                </span>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between pt-2">
-                  <span className="font-mono text-xs text-cyan-300 font-semibold">
-                    PRO LEVEL MONITORING
-                  </span>
-                  <span className="font-mono text-xs text-white/40">RAYTECH MONITOR</span>
-                </div>
-                <h3 className="mt-6 text-2xl font-medium text-white">
-                  {t.pricing.pro.name}
-                </h3>
-                <div className="mt-4 flex items-baseline gap-2">
-                  <span className="text-4xl sm:text-5xl font-semibold tracking-tight text-cyan-300">
-                    {t.pricing.pro.price}
-                  </span>
-                  <span className="font-mono text-sm text-white/60">
-                    {t.pricing.pro.period}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm leading-6 text-white/70">
-                  {t.pricing.pro.description}
-                </p>
-
-
-                <ul className="mt-8 space-y-3.5 border-t border-white/10 pt-6 text-sm text-white/85">
-                  {t.pricing.pro.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-3">
-                      <Check className="size-4 text-cyan-300 shrink-0 mt-0.5" />
-                      <span className="font-medium">{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-10 pt-6 border-t border-white/10">
-                <a
-                  href="https://monitor.raytech.cloud/settings/billing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full py-3.5 text-center text-sm font-semibold text-[#080a0d] bg-cyan-300 transition-all hover:bg-cyan-200 shadow-lg shadow-cyan-300/10"
-                >
-                  {t.pricing.pro.cta} →
-                </a>
-                <p className="mt-3 text-center text-[11px] font-mono text-white/40">
-                  Secure checkout via QRIS
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 6. DESIGN PHILOSOPHY SECTION */}
       <section className="border-t border-white/[0.07] bg-[#080a0d]">
@@ -853,12 +714,7 @@ export default function Page() {
                   >
                     Raytech Monitor
                   </a>
-                  <a
-                    className="block text-xs text-cyan-300/80 transition-colors hover:text-cyan-200"
-                    href="#pricing"
-                  >
-                    {t.nav.pricing}
-                  </a>
+
                 </div>
               </div>
 
