@@ -91,7 +91,7 @@ export const translations = {
         price: 'Rp49.000',
         period: '/ 30 hari',
         description: 'Kemampuan pemantauan tingkat produksi untuk tim pengembang, startup, dan pelaku usaha digital.',
-        renewalNote: 'Masa aktif 30 hari dengan perpanjangan manual. Pembayaran aman via QRIS Sandbox & Duitku Payment Gateway.',
+
         cta: 'Beli Paket Pro',
         features: [
           '20 HTTP Monitor',
@@ -247,7 +247,7 @@ export const translations = {
         price: 'Rp49,000',
         period: '/ 30 days',
         description: 'Production-ready reliability monitoring for engineering teams, startups, and digital businesses.',
-        renewalNote: '30-day pass with manual renewal. Safe payment via QRIS Sandbox & Duitku Payment Gateway.',
+
         cta: 'Get Pro Plan',
         features: [
           '20 HTTP monitors',

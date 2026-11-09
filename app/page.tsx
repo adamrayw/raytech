@@ -618,9 +618,6 @@ export default function Page() {
                   {t.pricing.pro.description}
                 </p>
 
-                <div className="mt-4 rounded border border-cyan-300/20 bg-cyan-300/5 p-3 text-xs text-cyan-200/90 leading-5">
-                  ✓ {t.pricing.pro.renewalNote}
-                </div>
 
                 <ul className="mt-8 space-y-3.5 border-t border-white/10 pt-6 text-sm text-white/85">
                   {t.pricing.pro.features.map((feat) => (
@@ -642,7 +639,7 @@ export default function Page() {
                   {t.pricing.pro.cta} →
                 </a>
                 <p className="mt-3 text-center text-[11px] font-mono text-white/40">
-                  Checkout aman via Duitku Gateway & QRIS
+                  Checkout aman via QRIS
                 </p>
               </div>
             </div>
