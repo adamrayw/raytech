@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Raytech — Technology that works for you',
-  description: 'Practical software for monitoring, analysis, and everyday decision-making.',
+  title: 'Raytech | Studio Produk Perangkat Lunak',
+  description: 'Produk Raytech untuk pemantauan uptime, analisis saham Indonesia, dan kebutuhan operasional digital.',
   icons: {
     icon: [
       {
@@ -35,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

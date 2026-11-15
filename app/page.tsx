@@ -1,18 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { 
-  ArrowUpRight, 
-  Menu, 
-  X, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  ExternalLink, 
-  Activity, 
-  Globe2, 
-  Zap, 
-  Lock 
+import {
+  ArrowUpRight,
+  Menu,
+  X,
+  Mail,
+  Phone,
+  MapPin,
 } from 'lucide-react'
 import { businessInfo } from '@/lib/business-info'
 import { translations, type Locale } from '@/lib/translations'
@@ -26,7 +21,10 @@ const monitorEndpoints = [
 
 function BrandMark() {
   return (
-    <span className="grid size-8 place-items-center border border-cyan-300/50 text-sm font-semibold text-cyan-300 select-none bg-cyan-300/5">
+    <span
+      aria-hidden="true"
+      className="grid size-8 place-items-center border border-cyan-300/50 text-sm font-semibold text-cyan-300 select-none bg-cyan-300/5"
+    >
       R
     </span>
   )
@@ -48,18 +46,18 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 export default function Page() {
   const [locale, setLocale] = useState<Locale>('id')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
     const saved = localStorage.getItem('raytech_landing_locale') as Locale | null
     if (saved && (saved === 'id' || saved === 'en')) {
       setLocale(saved)
+      document.documentElement.lang = saved
     }
   }, [])
 
   const handleLocaleChange = (newLocale: Locale) => {
     setLocale(newLocale)
+    document.documentElement.lang = newLocale
     localStorage.setItem('raytech_landing_locale', newLocale)
   }
 
@@ -85,7 +83,7 @@ export default function Page() {
             <a className="transition-colors hover:text-white" href="#contact">
               {t.nav.contact}
             </a>
-            <a className="transition-colors hover:text-white" href="/terms">
+            <a className="transition-colors hover:text-white" href="#policies">
               {locale === 'id' ? 'Kebijakan' : 'Policies'}
             </a>
             <a className="transition-colors hover:text-white" href="#labs">
@@ -106,6 +104,7 @@ export default function Page() {
                     : 'text-white/60 hover:text-white'
                 }`}
                 aria-label="Pilih Bahasa Indonesia"
+                aria-pressed={locale === 'id'}
               >
                 ID
               </button>
@@ -118,6 +117,7 @@ export default function Page() {
                     : 'text-white/60 hover:text-white'
                 }`}
                 aria-label="Switch to English"
+                aria-pressed={locale === 'en'}
               >
                 EN
               </button>
@@ -137,6 +137,8 @@ export default function Page() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="grid size-10 place-items-center border border-white/15 text-white/80 transition-colors hover:border-white/30 md:hidden"
               aria-label={mobileMenuOpen ? 'Tutup Menu' : 'Buka Menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -145,7 +147,7 @@ export default function Page() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-t border-white/10 bg-[#080a0d] px-6 py-5 md:hidden">
+          <div id="mobile-navigation" className="border-t border-white/10 bg-[#080a0d] px-6 py-5 md:hidden">
             <div className="flex flex-col gap-4 text-base">
               <a
                 href="#products"
@@ -345,31 +347,34 @@ export default function Page() {
               {/* Signal Mock Preview */}
               <div className="p-5 sm:p-8">
                 <div className="border border-white/[0.12] bg-[#080a0d] p-5 sm:p-7">
-                  <div className="flex items-start justify-between border-b border-white/10 pb-5">
+                  <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-white/40">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-300/80">
+                        {t.products.signal.sampleLabel}
+                      </p>
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-white/40">
                         RAYTECH SIGNAL / MARKET INTELLIGENCE
                       </p>
                       <div className="mt-3 flex items-baseline gap-3">
                         <span className="text-3xl font-medium tracking-tight">BBCA</span>
-                        <span className="font-mono text-xs text-cyan-300 font-semibold">+1.07%</span>
+                        <span className="font-mono text-xs text-cyan-300 font-semibold">+0,98%</span>
                         <span className="text-xs text-white/40">PT Bank Central Asia Tbk</span>
                       </div>
                     </div>
-                    <span className="font-mono text-[10px] text-cyan-300/80">1D / IDX</span>
+                    <span className="font-mono text-[10px] text-cyan-300/80">CONTOH / IDX</span>
                   </div>
-                  <div className="mt-6 grid grid-cols-3 gap-3 border-b border-white/[0.08] pb-5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/40">
+                  <div className="mt-6 grid grid-cols-1 gap-3 border-b border-white/[0.08] pb-5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/40 sm:grid-cols-3">
                     <div>
                       <span>HARGA</span>
-                      <p className="mt-1 text-sm font-medium text-white/85">Rp9.450</p>
+                      <p className="mt-1 text-sm font-medium text-white/85">Rp5.175</p>
                     </div>
                     <div>
                       <span>TEKNIKAL</span>
-                      <p className="mt-1 text-sm font-medium text-cyan-300">BUY</p>
+                      <p className="mt-1 text-sm font-medium text-cyan-300">BULLISH</p>
                     </div>
                     <div>
                       <span>FOREIGN FLOW</span>
-                      <p className="mt-1 text-sm font-medium text-white/85">+48.2B</p>
+                      <p className="mt-1 text-sm font-medium text-white/85">Rp68,4 Miliar</p>
                     </div>
                   </div>
                   <div className="mt-5 h-32 border-b border-white/[0.07] py-2">
@@ -387,11 +392,12 @@ export default function Page() {
                   <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="border border-white/10 bg-white/[0.02] p-3">
                       <p className="font-mono text-[9px] uppercase tracking-wider text-white/35">BROKER SUMMARY</p>
-                      <p className="mt-1.5 text-xs text-white/80">Akumulasi foreign desks (KZ, AK, ZP)</p>
+                      <p className="mt-1.5 text-xs text-white/80">Top buyer KZ · Rp42,8 Miliar @ 5.120</p>
                     </div>
                     <div className="border border-white/10 bg-white/[0.02] p-3">
                       <p className="font-mono text-[9px] uppercase tracking-wider text-white/35">SIGNAL AI</p>
-                      <p className="mt-1.5 text-xs text-cyan-300">Struktur breakout terkonfirmasi</p>
+                      <p className="mt-1.5 text-xs text-cyan-300">EMA 20 5.050 · EMA 50 4.975</p>
+                      <p className="mt-1 text-[10px] leading-4 text-white/60">{t.products.signal.signalDisclaimer}</p>
                     </div>
                   </div>
                 </div>
@@ -403,19 +409,16 @@ export default function Page() {
               {/* Product Preview (Left) */}
               <div className="order-2 border-t border-white/10 p-5 sm:p-8 lg:order-1 lg:border-r lg:border-t-0">
                 <div className="border border-white/[0.12] bg-[#080a0d] p-5 sm:p-7">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-5">
+                  <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-white/40">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-300/80">
+                        {t.products.monitor.sampleLabel}
+                      </p>
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-white/40">
                         RAYTECH MONITOR / OVERVIEW
                       </p>
-                      <div className="mt-2 flex items-center gap-2">
-                        <span className="size-2 rounded-full bg-cyan-300 animate-pulse" />
-                        <span className="text-sm font-medium tracking-tight text-white/90">
-                          {t.footer.allOperational}
-                        </span>
-                      </div>
                     </div>
-                    <span className="font-mono text-[10px] text-cyan-300/80">GLOBAL PROBES</span>
+                    <span className="font-mono text-[10px] text-white/60">DASHBOARD</span>
                   </div>
 
                   <div className="mt-4 divide-y divide-white/[0.06]">
@@ -435,8 +438,8 @@ export default function Page() {
 
                   <div className="mt-5 border-t border-white/10 pt-4">
                     <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-white/35">
-                      <span>30-Day Reliability</span>
-                      <span className="text-cyan-300">99.98% avg</span>
+                      <span>CONTOH RIWAYAT 30 HARI</span>
+                      <span className="text-cyan-300">DATA ILUSTRASI</span>
                     </div>
                     <div className="mt-2 flex items-center gap-1">
                       {Array.from({ length: 32 }).map((_, i) => (
@@ -478,6 +481,9 @@ export default function Page() {
                   <p className="mt-6 text-sm leading-7 text-white/60">
                     {t.products.monitor.description}
                   </p>
+                  <p className="mt-4 font-mono text-xs font-semibold text-cyan-300">
+                    {t.products.monitor.priceSummary}
+                  </p>
                   <div className="mt-8 flex flex-wrap gap-2 border-t border-white/10 pt-6">
                     {t.products.monitor.features.map((feature) => (
                       <span
@@ -490,16 +496,16 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center justify-end gap-4 border-t border-white/10 pt-6">
+                <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
                   <a
                     href="https://monitor.raytech.cloud"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Buka Raytech Monitor"
-                    className="font-mono text-xs text-white/50 hover:text-white transition-colors"
+                    className="inline-flex min-h-11 items-center border border-cyan-300/40 bg-cyan-300/10 px-4 py-2 text-sm font-medium text-cyan-200 transition-colors hover:bg-cyan-300/20"
                   >
-                    monitor.raytech.cloud
+                    {t.products.monitor.cta}
                   </a>
+                  <span className="font-mono text-xs text-white/60">monitor.raytech.cloud</span>
                 </div>
               </div>
             </div>
@@ -582,6 +588,13 @@ export default function Page() {
               </div>
             ))}
           </div>
+
+          <a
+            href={`mailto:${businessInfo.supportEmail}`}
+            className="mt-8 inline-flex min-h-11 items-center border-b border-cyan-300/50 text-sm font-medium text-cyan-200 transition-colors hover:border-cyan-200 hover:text-white"
+          >
+            {t.labs.contactCta}
+          </a>
         </div>
       </section>
 
@@ -678,6 +691,7 @@ export default function Page() {
                   type="button"
                   onClick={() => handleLocaleChange('id')}
                   className={`text-xs font-mono px-2 py-0.5 rounded ${locale === 'id' ? 'text-cyan-300 font-bold bg-white/10' : 'text-white/50 hover:text-white'}`}
+                  aria-pressed={locale === 'id'}
                 >
                   Indonesia
                 </button>
@@ -686,6 +700,7 @@ export default function Page() {
                   type="button"
                   onClick={() => handleLocaleChange('en')}
                   className={`text-xs font-mono px-2 py-0.5 rounded ${locale === 'en' ? 'text-cyan-300 font-bold bg-white/10' : 'text-white/50 hover:text-white'}`}
+                  aria-pressed={locale === 'en'}
                 >
                   English
                 </button>
@@ -718,7 +733,7 @@ export default function Page() {
                 </div>
               </div>
 
-              <div>
+              <div id="policies">
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
                   {t.footer.legalTitle}
                 </p>
@@ -754,14 +769,19 @@ export default function Page() {
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
                   {t.footer.statusTitle}
                 </p>
-                <div className="flex items-center gap-2 font-mono text-xs text-white/70">
-                  <span className="size-1.5 rounded-full bg-cyan-300" />
-                  <span>{t.footer.allOperational}</span>
-                </div>
-                <div className="mt-3">
+                <a
+                  href="https://monitor.raytech.cloud/status/raytech-operational"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-white/70 transition-colors hover:text-cyan-300"
+                >
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-cyan-300" />
+                  <span>{t.footer.statusLink}</span>
+                </a>
+                <div className="mt-1">
                   <a
-                    href="#contact"
-                    className="text-xs text-white/50 hover:text-cyan-300 font-mono transition-colors block"
+                    href={`mailto:${businessInfo.supportEmail}`}
+                    className="block text-xs font-mono text-white/50 transition-colors hover:text-cyan-300"
                   >
                     {businessInfo.supportEmail}
                   </a>
