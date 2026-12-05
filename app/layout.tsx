@@ -1,10 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { translations } from '@/lib/translations'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Raytech | Studio Produk Perangkat Lunak',
-  description: 'Produk Raytech untuk pemantauan uptime, analisis saham Indonesia, dan kebutuhan operasional digital.',
+  description: translations.id.hero.subhead,
   icons: {
     icon: [
       {

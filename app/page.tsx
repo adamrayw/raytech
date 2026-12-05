@@ -235,7 +235,13 @@ export default function Page() {
                   {t.hero.exploreProducts}
                   <ArrowUpRight className="size-4 text-cyan-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
                 </a>
-
+                <a
+                  href="/chat"
+                  className="group inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-medium text-white/90 transition-colors hover:border-cyan-300/70 hover:text-white"
+                >
+                  {t.hero.tryFree}
+                  <ArrowUpRight className="size-4 text-cyan-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                </a>
               </div>
             </div>
           </div>
@@ -249,7 +255,8 @@ export default function Page() {
             {[
               { num: '01', name: 'Raytech Signal', status: t.hero.live, href: 'https://stock.raytech.cloud' },
               { num: '02', name: 'Raytech Monitor', status: t.hero.live, href: 'https://monitor.raytech.cloud' },
-              { num: '03', name: 'Raytech Labs', status: t.hero.experiments, href: '#labs' },
+              { num: '03', name: 'Raytech Chat', status: t.labs.available, href: '/chat' },
+              { num: '04', name: 'Raytech Labs', status: t.hero.experiments, href: '#labs' },
             ].map((item) => (
               <a
                 key={item.num}
@@ -258,7 +265,7 @@ export default function Page() {
               >
                 <span className="text-white/30">{item.num}</span>
                 <span className="flex-1 text-white/75 group-hover:text-white">{item.name}</span>
-                <span className={item.status === t.hero.live ? 'text-cyan-300' : 'text-white/40'}>
+                <span className={item.status === t.hero.experiments ? 'text-white/60' : 'text-cyan-300'}>
                   {item.status}
                 </span>
               </a>
@@ -266,18 +273,6 @@ export default function Page() {
           </div>
         </div>
 
-        {/* Metrics Row */}
-        <div className="mt-16 grid grid-cols-1 border-y border-white/10 ">
-          <div className="py-5 text-sm text-white/45 sm:py-7">
-            <span className="mr-2 text-lg tracking-tight text-white">{t.hero.stat1Number}</span> {t.hero.stat1Label}
-          </div>
-          <div className="border-t border-white/10 py-5 text-sm text-white/45 sm:border-l sm:border-t-0 sm:py-7 sm:pl-8">
-            <span className="mr-2 text-lg tracking-tight text-white">{t.hero.stat2Number}</span> {t.hero.stat2Label}
-          </div>
-          <div className="border-t border-white/10 py-5 text-sm text-white/45 sm:border-l sm:border-t-0 sm:py-7 sm:pl-8">
-            <span className="mr-2 text-lg tracking-tight text-white">{t.hero.stat3Number}</span> {t.hero.stat3Label}
-          </div>
-        </div>
       </section>
 
       <section aria-labelledby="chat-banner-title" className="mx-auto max-w-7xl px-6 pb-14 lg:px-10 lg:pb-20">
@@ -287,7 +282,7 @@ export default function Page() {
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{t.labs.chatIntro}</p>
           </div>
           <a href="/chat" className="inline-flex min-h-11 items-center justify-center self-start rounded-sm bg-cyan-300 px-4 py-2 text-center text-sm font-semibold text-[#080a0d] transition-colors hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 active:bg-cyan-400 motion-reduce:transition-none sm:shrink-0 sm:self-center">
-            {t.labs.chatCta}
+            {t.labs.chatBannerCta}
           </a>
         </div>
       </section>
@@ -314,21 +309,14 @@ export default function Page() {
               <div className="flex flex-col justify-between border-b border-white/10 p-7 sm:p-10 lg:border-b-0 lg:border-r">
                 <div>
                   <div className="flex items-center justify-between">
-                    <LiveBadge label={t.hero.live} />
-                    <span className="font-mono text-xs text-white/35">{t.products.signal.tag}</span>
+                    <LiveBadge label={t.products.signal.badge} />
                   </div>
                   <h3 className="mt-6 text-3xl font-medium tracking-[-0.035em] sm:text-4xl">
                     {t.products.signal.title}
                   </h3>
                   <p className="mt-2 text-base text-cyan-300/90 font-normal">
-                    {t.products.signal.tagline}
-                  </p>
-                  <p className="mt-6 text-sm leading-7 text-white/60">
                     {t.products.signal.description}
                   </p>
-                  <div className="mt-4 rounded border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 text-xs font-mono text-cyan-300/80">
-                    ℹ {t.products.signal.pricingNote}
-                  </div>
                   <div className="mt-8 flex flex-wrap gap-2 border-t border-white/10 pt-6">
                     {t.products.signal.features.map((feature) => (
                       <span
@@ -346,11 +334,11 @@ export default function Page() {
                     href="https://stock.raytech.cloud"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Buka Raytech Signal"
+
                     className="group inline-flex items-center gap-2 border-b border-white/25 pb-1 text-sm font-medium text-white/90 transition-colors hover:border-cyan-300/70 hover:text-white"
                   >
-                    {t.products.signal.cta} →
-                    <ArrowUpRight className="size-4 text-cyan-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    {t.products.signal.cta}
+                    <ArrowUpRight aria-hidden="true" className="size-4 text-cyan-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
                   </a>
                   <span className="font-mono text-xs text-white/35">stock.raytech.cloud</span>
                 </div>
@@ -481,16 +469,12 @@ export default function Page() {
               <div className="order-1 flex flex-col justify-between p-7 sm:p-10 lg:order-2">
                 <div>
                   <div className="flex items-center justify-between">
-                    <LiveBadge label={t.hero.live} />
-                    <span className="font-mono text-xs text-white/35">{t.products.monitor.tag}</span>
+                    <LiveBadge label={t.products.monitor.badge} />
                   </div>
                   <h3 className="mt-6 text-3xl font-medium tracking-[-0.035em] sm:text-4xl">
                     {t.products.monitor.title}
                   </h3>
                   <p className="mt-2 text-base text-cyan-300/90 font-normal">
-                    {t.products.monitor.tagline}
-                  </p>
-                  <p className="mt-6 text-sm leading-7 text-white/60">
                     {t.products.monitor.description}
                   </p>
                   <p className="mt-4 font-mono text-xs font-semibold text-cyan-300">
@@ -515,7 +499,7 @@ export default function Page() {
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center border border-cyan-300/40 bg-cyan-300/10 px-4 py-2 text-sm font-medium text-cyan-200 transition-colors hover:bg-cyan-300/20"
                   >
-                    {t.products.monitor.cta}
+                    {t.products.monitor.cta}{' '}<span aria-hidden="true">→</span>
                   </a>
                   <span className="font-mono text-xs text-white/60">monitor.raytech.cloud</span>
                 </div>
@@ -572,9 +556,7 @@ export default function Page() {
                 {t.labs.subtitle}
               </p>
             </div>
-            <span className="font-mono text-xs uppercase tracking-[0.16em] text-white/35">
-              INTERNAL EXPLORATION
-            </span>
+
           </div>
 
           <div className="mt-14 grid border-y border-white/10 md:grid-cols-3">
@@ -590,12 +572,12 @@ export default function Page() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-cyan-300/70">{lab.num}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
-                      Exploring
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/65">
+                      {t.labs.comingSoon}
                     </span>
                   </div>
-                  <h4 className="mt-4 text-base font-medium text-white/85">{lab.title}</h4>
-                  <p className="mt-2 text-xs leading-5 text-white/45">{lab.note}</p>
+                  <h3 className="mt-4 text-base font-medium text-white/85">{lab.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/65">{lab.note}</p>
                 </div>
               </div>
             ))}
