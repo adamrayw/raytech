@@ -151,6 +151,8 @@ export const translations = {
       item2Desc: 'Utilitas diagnostik, telemetri performa, dan validasi protokol jaringan.',
       item3: 'Agen Analisis AI',
       item3Desc: 'Agen komputasi bernalar untuk ekstraksi insight dan pemantauan sinyal pasar.',
+      chatIntro: 'Tanya sesuatu, rapikan tulisan, atau cari ide bareng AI. Langsung coba tanpa akun.',
+      chatCta: 'Coba Raytech Chat',
       contactCta: 'Diskusikan kebutuhan dengan Raytech',
     },
     footer: {
@@ -313,6 +315,8 @@ export const translations = {
       item2Desc: 'Diagnostic utilities, performance telemetry, and network protocol probes.',
       item3: 'AI Reasoning Engines',
       item3Desc: 'Contextual reasoning agents for telemetry insights and market anomaly detection.',
+      chatIntro: 'Ask a question, polish your writing, or brainstorm with AI. No account needed.',
+      chatCta: 'Try Raytech Chat',
       contactCta: 'Discuss your use case with Raytech',
     },
     footer: {

@@ -280,6 +280,18 @@ export default function Page() {
         </div>
       </section>
 
+      <section aria-labelledby="chat-banner-title" className="mx-auto max-w-7xl px-6 pb-14 lg:px-10 lg:pb-20">
+        <div className="flex flex-col gap-5 border border-cyan-300/25 bg-[#11191e] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="min-w-0">
+            <h2 id="chat-banner-title" className="text-xl font-medium tracking-tight text-white sm:text-2xl">Raytech Chat</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{t.labs.chatIntro}</p>
+          </div>
+          <a href="/chat" className="inline-flex min-h-11 items-center justify-center self-start rounded-sm bg-cyan-300 px-4 py-2 text-center text-sm font-semibold text-[#080a0d] transition-colors hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 active:bg-cyan-400 motion-reduce:transition-none sm:shrink-0 sm:self-center">
+            {t.labs.chatCta}
+          </a>
+        </div>
+      </section>
+
       {/* 3. PRODUCTS SECTION */}
       <section id="products" className="border-t border-white/[0.07] bg-[#0d1117]">
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
@@ -589,12 +601,17 @@ export default function Page() {
             ))}
           </div>
 
-          <a
-            href={`mailto:${businessInfo.supportEmail}`}
-            className="mt-8 inline-flex min-h-11 items-center border-b border-cyan-300/50 text-sm font-medium text-cyan-200 transition-colors hover:border-cyan-200 hover:text-white"
-          >
-            {t.labs.contactCta}
-          </a>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a href="/chat" className="inline-flex min-h-11 items-center rounded-sm border border-cyan-300/40 px-3 text-sm font-medium text-cyan-200 hover:bg-cyan-300/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+              {t.labs.chatCta}
+            </a>
+            <a
+              href={`mailto:${businessInfo.supportEmail}`}
+              className="inline-flex min-h-11 items-center border-b border-cyan-300/50 text-sm font-medium text-cyan-200 transition-colors hover:border-cyan-200 hover:text-white"
+            >
+              {t.labs.contactCta}
+            </a>
+          </div>
         </div>
       </section>
 
