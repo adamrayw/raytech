@@ -34,6 +34,23 @@ export default function ImageView({ active }: { active: boolean }) {
   const running = useRef(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const jobPrompt = useRef('')
+  const preview = useRef<HTMLDivElement>(null)
+  const [previewVisible, setPreviewVisible] = useState(false)
+  const [showTip, setShowTip] = useState(false)
+
+  useEffect(() => {
+    if (!active || !preview.current) return
+    const observer = new IntersectionObserver(([entry]) => setPreviewVisible(entry.intersectionRatio >= 0.35), { threshold: 0.35 })
+    observer.observe(preview.current)
+    return () => { observer.disconnect(); setPreviewVisible(false) }
+  }, [active])
+
+  useEffect(() => {
+    setShowTip(false)
+    if (!active || !previewVisible || pending || result || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setTimeout(() => setShowTip(true), 3_600)
+    return () => clearTimeout(timer)
+  }, [active, previewVisible, pending, result])
 
   useEffect(() => {
     if (!active || running.current) return
@@ -176,9 +193,11 @@ export default function ImageView({ active }: { active: boolean }) {
 
         <section className={styles.results} aria-label="Hasil gambar">
           <figure className={styles.preview}>
-            <div className={styles.canvas} data-state={pending ? 'busy' : result && !previewFailed ? 'done' : 'idle'}>
+            <div ref={preview} className={styles.canvas} data-motion={active && previewVisible} data-state={pending ? 'busy' : result && !previewFailed ? 'done' : 'idle'}>
               {pending ? <>
-                <span className={styles.glow} aria-hidden="true" /><span className={styles.shine} aria-hidden="true" />
+                <span className={styles.glow} aria-hidden="true" />
+                <span className={styles.coolGlow} aria-hidden="true" />
+                <span className={styles.shine} aria-hidden="true" />
                 <div role="status" className={styles.previewMessage}>
                   <strong>Raytech AI lagi bikinin gambar…</strong>
                   <span className={styles.progress} aria-hidden="true"><span /></span>
@@ -193,7 +212,7 @@ export default function ImageView({ active }: { active: boolean }) {
                 <div className={styles.previewMessage}>
                   <span className={styles.brand} aria-hidden="true"><span className={chatStyles.mark}>R</span></span>
                   <strong>{previewFailed ? 'Pratinjau tidak bisa dimuat' : 'Gambarmu akan muncul di sini'}</strong>
-                  <p>{previewFailed ? 'Coba buka tautan gambar asli.' : 'Sebutkan objek, suasana, warna, dan sudut pandang supaya hasilnya lebih pas.'}</p>
+                  <p key={showTip ? 'tip' : 'example'} className={styles.tip}>{previewFailed ? 'Coba buka tautan gambar asli.' : !previewVisible || showTip ? 'Tips: sebutkan objek, suasana, warna, dan sudut pandang.' : 'Coba: “kucing astronot di bulan, gaya kartun”.'}</p>
                 </div>
               </>}
             </div>
