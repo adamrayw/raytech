@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import {
+  ArrowRight,
+  ArrowUp,
   ArrowUpRight,
+  MessageCircle,
   Menu,
   X,
   Mail,
@@ -276,14 +279,51 @@ export default function Page() {
       </section>
 
       <section aria-labelledby="chat-banner-title" className="mx-auto max-w-7xl px-6 pb-14 lg:px-10 lg:pb-20">
-        <div className="flex flex-col gap-5 border border-cyan-300/25 bg-[#11191e] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="grid gap-8 rounded-2xl border border-white/10 bg-[#0d1117] px-4 py-8 sm:px-8 sm:py-10 lg:grid-cols-2 lg:items-center lg:gap-10 xl:gap-14 xl:px-14 xl:py-16">
           <div className="min-w-0">
-            <h2 id="chat-banner-title" className="text-xl font-medium tracking-tight text-white sm:text-2xl">Raytech Chat</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{t.labs.chatIntro}</p>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-white/75">
+              <span className="rounded-full bg-cyan-300/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-cyan-300">{t.chatBanner.badge}</span>
+              <span>{t.chatBanner.label}</span>
+            </div>
+            <h2 id="chat-banner-title" className="mt-5 text-3xl font-medium leading-[1.08] tracking-[-0.04em] text-white sm:text-[2.75rem] xl:text-5xl">
+              {t.chatBanner.title}
+            </h2>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{t.chatBanner.description}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a href="/chat" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-cyan-300 px-4 py-2 text-sm font-semibold text-[#080a0d] hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 active:bg-cyan-400 sm:px-5">
+                {t.chatBanner.cta}
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </a>
+              <p className="text-sm text-white/65">{t.chatBanner.note}</p>
+            </div>
           </div>
-          <a href="/chat" className="inline-flex min-h-11 items-center justify-center self-start rounded-sm bg-cyan-300 px-4 py-2 text-center text-sm font-semibold text-[#080a0d] transition-colors hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 active:bg-cyan-400 motion-reduce:transition-none sm:shrink-0 sm:self-center">
-            {t.labs.chatBannerCta}
-          </a>
+
+          <figure className="min-w-0 rounded-xl border border-white/10 bg-[#080a0d]">
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-3 sm:px-4">
+              <span className="flex items-center gap-2.5 text-sm font-semibold text-white">
+                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-cyan-300/10 text-cyan-300">
+                  <MessageCircle aria-hidden="true" className="size-4" />
+                </span>
+                Raytech Chat<span className="sr-only">: {t.chatBanner.preview}</span>
+              </span>
+              <span className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-white/65">Beta</span>
+            </figcaption>
+            <div className="flex flex-col gap-3 px-3 py-4 text-sm leading-relaxed sm:px-4">
+              <p className="max-w-[90%] self-end rounded-xl rounded-br-sm bg-[#17232b] px-3 py-2.5 text-white sm:max-w-[82%]">
+                <span className="sr-only">{t.chatBanner.user}: </span>{t.chatBanner.prompt}
+              </p>
+              <div className="max-w-[95%] self-start rounded-xl rounded-bl-sm border border-white/10 bg-[#0d1117] px-3 py-2.5 text-white/85 sm:max-w-[90%]">
+                <p><span className="sr-only">Raytech Chat: </span>{t.chatBanner.replyIntro}</p>
+                <p className="mt-2">{t.chatBanner.reply}</p>
+              </div>
+            </div>
+            <a href="/chat" className="mx-3 mb-3 flex items-center justify-between gap-2 rounded-lg border border-white/15 py-1 pl-3 pr-1 text-sm text-white/70 hover:border-cyan-300/50 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 active:bg-cyan-300/10 sm:mx-4 sm:mb-4">
+              <span>{t.chatBanner.openChat}</span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-md bg-cyan-300 text-[#080a0d]">
+                <ArrowUp aria-hidden="true" className="size-4" />
+              </span>
+            </a>
+          </figure>
         </div>
       </section>
 
