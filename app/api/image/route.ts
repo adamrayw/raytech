@@ -7,6 +7,7 @@ export const maxDuration = 120
 const ENDPOINT = 'https://ai.helipod.io/v1/images/generations'
 const MODEL = 'seedream-image-v5.0-flash'
 const MAX_PROMPT = 2000
+const JOB_DEADLINE_MS = 12 * 60_000
 
 function reply(body: object, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -71,6 +72,11 @@ function imageUrl(value: unknown) {
 async function checkJob(settings: Settings, job: Job) {
   const { file, id, apiKey } = settings
   if (!withQuota(file, (quota) => quota.claimCheck(id, job.id))) return
+  const expireJob = () => {
+    if (Date.now() - job.created < JOB_DEADLINE_MS) return false
+    withQuota(file, (quota) => quota.finish(id, job.id, 'failed', 'Pembuatan gambar melebihi batas waktu.'))
+    return true
+  }
   let response: Response
   try {
     response = await fetch(`${ENDPOINT}/${encodeURIComponent(job.upstream)}`, {
@@ -80,7 +86,7 @@ async function checkJob(settings: Settings, job: Job) {
       redirect: 'error',
     })
   } catch {
-    return
+    return !expireJob()
   }
   const data = await response.json().catch(() => null)
   if (response.status === 410 || data?.status === 'failed') {
@@ -92,7 +98,10 @@ async function checkJob(settings: Settings, job: Job) {
     const url = imageUrl(data?.data?.[0]?.url)
     if (url) withQuota(file, (quota) => quota.finish(id, job.id, 'succeeded', url))
     else withQuota(file, (quota) => quota.finish(id, job.id, 'failed', genericFailure))
+    return
   }
+  if (expireJob()) return
+  return !response.ok || data?.status !== 'processing'
 }
 
 export async function GET(request: Request) {
@@ -110,8 +119,9 @@ export async function GET(request: Request) {
     const lookup = () => withQuota(file, (quota) => quota.job(id, jobId))
     let job = lookup()
     if (!job) return reply({ error: 'Job gambar tidak ditemukan.', ...count() }, 404)
+    let statusDelayed: boolean | undefined
     if (job.state === 'processing') {
-      await checkJob(settings, job)
+      statusDelayed = await checkJob(settings, job)
       job = lookup() ?? job
     }
     if (job.state === 'failed') {
@@ -119,7 +129,7 @@ export async function GET(request: Request) {
       return reply({ error: `${message} Jatah dikembalikan.`, ...count() }, 502)
     }
     if (job.state === 'succeeded') return reply({ imageUrl: job.result, ...count() })
-    return reply({ jobId, ...count() }, 202)
+    return reply({ jobId, statusDelayed, ...count() }, 202)
   } catch {
     return unavailable()
   }

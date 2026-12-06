@@ -23,7 +23,7 @@ export function quotaKey(network: string, secret: string) {
   return createHmac('sha256', secret).update(network).digest('hex')
 }
 
-type Job = { id: string; upstream: string; state: 'processing' | 'succeeded' | 'failed'; result: string | null }
+type Job = { id: string; upstream: string; state: 'processing' | 'succeeded' | 'failed'; result: string | null; created: number }
 
 export function openImageQuota(path: string) {
   const db = new DatabaseSync(path)
@@ -40,7 +40,7 @@ export function openImageQuota(path: string) {
     const take = db.prepare(`INSERT INTO image_quota (identity, used) VALUES (?, 1)
       ON CONFLICT(identity) DO UPDATE SET used = used + 1 WHERE used < ? RETURNING used`)
     const giveBack = db.prepare('UPDATE image_quota SET used = MAX(used - 1, 0) WHERE identity = ? RETURNING used')
-    const job = db.prepare('SELECT id, upstream, state, result FROM image_jobs WHERE identity = ? AND id = ?')
+    const job = db.prepare('SELECT id, upstream, state, result, created FROM image_jobs WHERE identity = ? AND id = ?')
     const finish = db.prepare(`UPDATE image_jobs SET state = ?, result = ?
       WHERE identity = ? AND id = ? AND state = 'processing' RETURNING id`)
     const remaining = (id: string) => Math.max(0, IMAGE_LIMIT - Number(count.get(id)?.used ?? 0))
@@ -53,7 +53,7 @@ export function openImageQuota(path: string) {
         return id
       },
       job: (owner: string, id: string) => job.get(owner, id) as Job | undefined,
-      pendingJobs: (owner: string) => db.prepare("SELECT id, upstream, state, result FROM image_jobs WHERE identity = ? AND state = 'processing' LIMIT 2").all(owner) as Job[],
+      pendingJobs: (owner: string) => db.prepare("SELECT id, upstream, state, result, created FROM image_jobs WHERE identity = ? AND state = 'processing' LIMIT 2").all(owner) as Job[],
       claimCheck: (owner: string, id: string) => {
         const now = Date.now()
         return Boolean(db.prepare("UPDATE image_jobs SET next_check = ? WHERE identity = ? AND id = ? AND state = 'processing' AND next_check <= ?").run(now + 12_000, owner, id, now).changes)

@@ -31,12 +31,23 @@ export default function ImageView({ active }: { active: boolean }) {
   const pending = submitting || Boolean(jobId)
   const [error, setError] = useState('')
   const [result, setResult] = useState<{ url: string; prompt: string } | null>(null)
+  const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState<{ url: string; message: string } | null>(null)
   const running = useRef(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const jobPrompt = useRef('')
   const preview = useRef<HTMLDivElement>(null)
   const [previewVisible, setPreviewVisible] = useState(false)
   const [showTip, setShowTip] = useState(false)
+  const [slow, setSlow] = useState(false)
+  const [statusDelayed, setStatusDelayed] = useState(false)
+
+  useEffect(() => {
+    setSlow(false)
+    if (!pending) return
+    const timer = setTimeout(() => setSlow(true), 25_000)
+    return () => clearTimeout(timer)
+  }, [pending])
 
   useEffect(() => {
     if (!active || !preview.current) return
@@ -68,7 +79,7 @@ export default function ImageView({ active }: { active: boolean }) {
     setError('')
     void (async () => {
       try {
-        const response = await fetch('/api/image', { signal: controller.signal, cache: 'no-store' })
+        const response = await fetch('/api/image', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]), cache: 'no-store' })
         const data = await response.json()
         if (controller.signal.aborted || running.current) return
         if (!response.ok || typeof data?.remaining !== 'number') {
@@ -90,11 +101,12 @@ export default function ImageView({ active }: { active: boolean }) {
     let timer: ReturnType<typeof setTimeout>
     async function poll() {
       try {
-        const response = await fetch(url, { signal: controller.signal, cache: 'no-store' })
+        const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]), cache: 'no-store' })
         const data = await response.json()
         if (controller.signal.aborted) return
         if (typeof data?.remaining === 'number') setQuota({ limit: data.limit, remaining: data.remaining })
         if (response.status === 202) {
+          if (typeof data.statusDelayed === 'boolean') setStatusDelayed(data.statusDelayed)
           setError('')
           timer = setTimeout(poll, 4_000)
           return
@@ -107,11 +119,12 @@ export default function ImageView({ active }: { active: boolean }) {
         } else {
           setError(data.error || 'Gambar belum berhasil dibuat.')
         }
+        setStatusDelayed(false)
         rememberJob(null)
         setJobId(null)
       } catch {
         if (controller.signal.aborted) return
-        setError('Status gambar belum bisa diperiksa. Raytech akan mengecek lagi tanpa mengirim ulang permintaan.')
+        setStatusDelayed(true)
         timer = setTimeout(poll, 8_000)
       }
     }
@@ -119,17 +132,51 @@ export default function ImageView({ active }: { active: boolean }) {
     return () => { clearTimeout(timer); controller.abort() }
   }, [jobId])
 
+  async function download(imageUrl: string) {
+    if (downloading) return
+    setDownloading(true)
+    setDownloadError(null)
+    const fallback = 'Gambar belum bisa diunduh. Coba lagi.'
+    try {
+      const response = await fetch('/api/image/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageUrl }),
+        signal: AbortSignal.timeout(30_000),
+      })
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        setDownloadError({ url: imageUrl, message: data?.error || fallback })
+        return
+      }
+      const url = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = url
+      link.download = response.headers.get('Content-Disposition')?.match(/filename="(raytech-gambar\.[a-z]+)"/)?.[1] ?? 'raytech-gambar'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    } catch {
+      setDownloadError({ url: imageUrl, message: fallback })
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const prompt = draft.trim()
     if (running.current || jobId || !quota?.remaining || !prompt) return
     running.current = true
     setSubmitting(true)
+    setStatusDelayed(false)
     jobPrompt.current = prompt
     setError('')
     try {
       const response = await fetch('/api/image', {
         method: 'POST',
+        signal: AbortSignal.timeout(35_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
       })
@@ -201,6 +248,7 @@ export default function ImageView({ active }: { active: boolean }) {
                 <div role="status" className={styles.previewMessage}>
                   <strong>Raytech AI lagi bikinin gambar…</strong>
                   <span className={styles.progress} aria-hidden="true"><span /></span>
+                  {statusDelayed ? <p>Status belum bisa dicek. Kami akan coba cek lagi.</p> : slow && <p>Masih diproses. Nggak perlu tekan Buat gambar lagi.</p>}
                 </div>
               </> : result && !previewFailed ? (
                 // Display the temporary URL directly without Next image caching.
@@ -212,13 +260,17 @@ export default function ImageView({ active }: { active: boolean }) {
                 <div className={styles.previewMessage}>
                   <span className={styles.brand} aria-hidden="true"><span className={chatStyles.mark}>R</span></span>
                   <strong>{previewFailed ? 'Pratinjau tidak bisa dimuat' : 'Gambarmu akan muncul di sini'}</strong>
-                  <p key={showTip ? 'tip' : 'example'} className={styles.tip}>{previewFailed ? 'Coba buka tautan gambar asli.' : !previewVisible || showTip ? 'Tips: sebutkan objek, suasana, warna, dan sudut pandang.' : 'Coba: “kucing astronot di bulan, gaya kartun”.'}</p>
+                  <p key={showTip ? 'tip' : 'example'} className={styles.tip}>{previewFailed ? 'Coba unduh gambarnya.' : !previewVisible || showTip ? 'Tips: sebutkan objek, suasana, warna, dan sudut pandang.' : 'Coba: “kucing astronot di bulan, gaya kartun”.'}</p>
                 </div>
               </>}
             </div>
             {result && !pending && <figcaption className={styles.resultActions}>
-              <a className={styles.secondary} href={result.url} target="_blank" rel="noreferrer">Buka gambar asli <span className="sr-only">(tab baru)</span></a>
-              {Boolean(quota?.remaining) && <button type="button" className={styles.secondary} onClick={() => { setResult(null); setPreviewFailed(false); field.current?.focus() }}>Buat lagi</button>}
+              <button type="button" className={`${styles.generate} ${styles.download}`} disabled={downloading} onClick={() => void download(result.url)}>
+                <span>{downloading ? 'Mengunduh…' : 'Unduh'}</span>
+              </button>
+
+              {Boolean(quota?.remaining) && <button type="button" className={styles.secondary} onClick={() => { setResult(null); setPreviewFailed(false); setDownloadError(null); field.current?.focus() }}>Buat lagi</button>}
+              {downloadError?.url === result.url && <p role="alert" className={`${chatStyles.error} ${styles.downloadError}`}>{downloadError.message}</p>}
             </figcaption>}
           </figure>
         </section>
