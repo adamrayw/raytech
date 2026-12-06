@@ -176,6 +176,35 @@
 .spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .75s linear infinite; }
 .note { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 
+.shell [hidden] { display: none; }
+.modes { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
+.modes button, .imageAction, .imageRetry { min-height: 44px; padding-inline: 12px; border-radius: 8px; font-size: 14px; }
+.modes button { color: var(--muted); border: 1px solid transparent; }
+.modes button:hover, .modes button[aria-pressed='true'] { color: var(--text); background: var(--surface-2); }
+.modes button[aria-pressed='true'] { border-color: var(--border-strong); }
+.modes button:active { border-color: var(--accent); }
+.imagePanel { display: grid; align-content: start; gap: 12px; padding-block: 28px 40px; }
+.imagePanel h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; }
+.imagePanel > p:not(.error), .imageResult figcaption { color: var(--muted); }
+.imageQuota { justify-self: start; border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.imageQuota strong { font-variant-numeric: tabular-nums; }
+.imageForm { display: grid; gap: 8px; padding-top: 8px; }
+.imageForm label { font-size: 14px; font-weight: 600; }
+.imageForm textarea { width: 100%; min-width: 0; resize: vertical; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 16px; }
+.imageForm textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.imageForm textarea::placeholder { color: var(--muted); }
+.imageAction, .imageRetry { justify-self: start; font-weight: 600; }
+.imageAction { background: var(--accent); color: var(--accent-ink); }
+.imageAction:hover:not(:disabled) { background: #99f6e4; }
+.imageAction:active:not(:disabled) { text-decoration: underline; }
+.imageAction:disabled { background: var(--surface-2); color: var(--muted); }
+.imageRetry { border: 1px solid var(--border-strong); }
+.imageRetry:hover { background: var(--surface-2); }
+.imageResult { margin-top: 8px; }
+.imageResult img { display: block; width: min(100%, 520px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 12px; background: var(--surface); }
+.imageResult figcaption { margin-top: 8px; font-size: 14px; }
+.imageResult a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; }
+
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fall { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, ArrowRight, ArrowUp, Plus } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import ChatReply from './chat-reply'
+import ImageView from './image-view'
 import styles from './chat-view.module.css'
 
 type Message = { role: 'user' | 'assistant'; content: string }
@@ -15,6 +16,7 @@ const starters = [
 ]
 
 export default function ChatView() {
+  const [showImage, setShowImage] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
 
@@ -33,7 +35,7 @@ export default function ChatView() {
     if (!field) return
     field.style.height = 'auto'
     field.style.height = `${field.scrollHeight}px`
-  }, [draft])
+  }, [draft, showImage])
 
   const scrollToLatest = useCallback(() => {
     const panel = transcript.current
@@ -42,7 +44,7 @@ export default function ChatView() {
 
   useLayoutEffect(() => {
     scrollToLatest()
-  }, [messages.length, pending, scrollToLatest])
+  }, [messages.length, pending, scrollToLatest, showImage])
 
 
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -95,14 +97,18 @@ export default function ChatView() {
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.nav}`}>
           <Link href="/#labs" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Raytech Labs</Link>
-          {hasChat && <h1 className={styles.title}>Raytech Chat</h1>}
-          <button type="button" className={styles.newChat} onClick={reset} disabled={pending || (!hasChat && !draft && !error)}>
+          {hasChat && !showImage && <h1 className={styles.title}>Raytech Chat</h1>}
+          <button hidden={showImage} type="button" className={styles.newChat} onClick={reset} disabled={pending || (!hasChat && !draft && !error)}>
             <Plus size={14} aria-hidden="true" /> Chat baru
           </button>
         </div>
+        <nav className={`${styles.container} ${styles.modes}`} aria-label="Mode Raytech Chat">
+          <button type="button" aria-pressed={!showImage} aria-controls="text-chat-panel" onClick={() => setShowImage(false)}>Chat</button>
+          <button type="button" aria-pressed={showImage} aria-controls="image-generation-panel" onClick={() => setShowImage(true)}>Image Generation</button>
+        </nav>
       </header>
 
-      <main ref={transcript} className={styles.scroller}>
+      <main id="text-chat-panel" ref={transcript} className={styles.scroller} hidden={showImage}>
         {!hasChat && (
           <div className={`${styles.container} ${styles.empty}`}>
             <div>
@@ -149,7 +155,9 @@ export default function ChatView() {
         </div>
       </main>
 
-      <footer className={styles.footer}>
+      <ImageView active={showImage} />
+
+      <footer className={styles.footer} hidden={showImage}>
         <form className={styles.container} onSubmit={send}>
 
           {error && <p role="alert" className={styles.error}>{error}</p>}

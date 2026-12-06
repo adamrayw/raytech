@@ -10,4 +10,41 @@ Atur variabel berikut di `.env.local` pada root `raytech` untuk pengembangan, at
 
 Jangan commit nilai variabel tersebut dan jangan beri prefix `NEXT_PUBLIC_`. Jalankan `npm run dev`, lalu buka `/chat`. Tanpa API key yang dikonfigurasi, route tidak mengirim request ke Helipod.
 
-Percakapan hanya ada di memori tab dan hilang saat halaman dimuat ulang. Pesan terbaru dikirim ke Helipod untuk membentuk konteks jawaban. Siapa pun yang bisa membuka `/chat` dapat mengirim pesan. Batas permintaan dibagi bersama per proses, bukan per pengguna atau lintas instance. Untuk deployment publik, atur batas kuota di Helipod dan pertimbangkan pembatasan laju terpusat.
+Percakapan hanya ada di memori tab dan hilang saat halaman dimuat ulang. Pesan terbaru dikirim ke Helipod untuk membentuk konteks jawaban. Siapa pun yang bisa membuka `/chat` dapat mengirim pesan. Batas permintaan chat dibagi bersama per proses, bukan per pengguna atau lintas instance. Untuk deployment publik, atur batas kuota di Helipod dan pertimbangkan pembatasan laju terpusat.
+
+## Image Generation
+
+`/chat` memiliki mode **Image Generation**. `GET /api/image` membaca sisa jatah. `POST /api/image` menerima `{ "prompt": "..." }` dan mengirim satu permintaan ke [`seedream-image-v5.0-flash`](https://helipod.io/ai-image-generation/seedream-api), tanpa retry otomatis. Prompt dikirim ke Helipod. Hasil muncul melalui URL sementara dari Helipod.
+
+Batasnya dua percobaan total per IPv4 atau subnet IPv6 `/64`, tanpa reset berkala. Pengguna dengan jaringan/IP keluar yang sama bisa berbagi jatah. Ini bukan pengenal perangkat dan tidak mencegah pergantian jaringan atau VPN. Reservasi atomik masuk ke SQLite sebelum upstream dipanggil, jadi kegagalan atau timeout setelah reservasi tetap menggunakan jatah. Input yang ditolak sebelum reservasi tidak menggunakan jatah. Simpan database dan secret yang sama pada setiap deploy.
+
+### VPS Docker (satu host)
+
+1. Pakai Node.js 22.13+ dan siapkan direktori data persisten di host, misalnya `/opt/raytech/landing-data`. Beri akses tulis hanya kepada UID/GID proses container dan administrator. Untuk image yang menjalankan Next sebagai `1001:1001`, contohnya `sudo install -d -m 0700 -o 1001 -g 1001 /opt/raytech/landing-data`.
+2. Tambahkan env ke `/opt/raytech/landing/.env` yang sudah diteruskan `deploy-raytech`. `IMAGE_QUOTA_SECRET` harus rahasia, minimal 32 karakter; buat dengan `openssl rand -hex 32` dan jangan dirotasi tanpa rencana untuk kuota lama. Opsional: `HELIPOD_IMAGE_API_KEY` memakai key khusus dan memisahkan biaya gambar dari chat. Jika kosong, route memakai `HELIPOD_API_KEY`.
+
+   ```dotenv
+   IMAGE_QUOTA_DB=/data/image-quota.sqlite
+   IMAGE_QUOTA_SECRET=
+   IMAGE_TRUST_PROXY=1
+   ```
+
+3. Tetap bind container ke `127.0.0.1` dan tambahkan ke bagian `docker run` di `deploy-raytech`, sebelum nama image:
+
+   ```bash
+   --mount type=bind,src=/opt/raytech/landing-data,dst=/data \
+   ```
+
+4. Pada blok Nginx yang meneruskan request ke Next, pastikan proxy **menimpa** header identitas dengan alamat klien, tidak meneruskan header dari pengunjung:
+
+   ```nginx
+   proxy_set_header X-Raytech-Client-IP $remote_addr;
+   ```
+
+   Jika ada CDN/proxy di depan Nginx, konfigurasikan real-IP hanya dari jaringan proxy yang tepercaya sebelum memakai `$remote_addr`. Jika tidak, pengguna CDN bisa berbagi satu jatah atau terbagi berdasarkan IP edge. Jangan buka akses langsung ke origin Next; route hanya mengandalkan header tersebut saat `IMAGE_TRUST_PROXY=1`. Jika identitas atau database tidak tersedia, pembuatan gambar dinonaktifkan. Sesudah validasi konfigurasi Nginx (`sudo nginx -t`), reload Nginx dan jalankan `deploy-raytech`.
+
+SQLite ini untuk satu host dengan disk lokal. Jika akan menjalankan beberapa host, pindahkan kuota ke penyimpanan atomik bersama. Atur juga batas biaya/rate di sisi gateway atau reverse proxy sebelum membuka akses luas; kuota dua per IP bukan batas total pengeluaran.
+
+Untuk `npm run dev`, `IMAGE_TRUST_PROXY` boleh kosong dan semua request memakai satu jatah lokal. Tetap isi secret, key, dan path absolut SQLite yang bisa ditulis, di luar source tree.
+
+Untuk mengecek deploy tanpa mengurangi jatah, buka tab Image Generation atau jalankan `curl -fsS https://raytech.cloud/api/image`. Hasil normal berbentuk `{"limit":2,"remaining":2}` untuk IP yang belum pernah memakai fitur ini. Tes logika lokal: `node --experimental-strip-types --test tests/image-quota.test.mjs`.
