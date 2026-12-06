@@ -1,6 +1,6 @@
 'use client'
 
-import { Image as ImageIcon, Sparkles } from 'lucide-react'
+import { Image as ImageIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import chatStyles from './chat-view.module.css'
 import styles from './image-view.module.css'
@@ -18,25 +18,13 @@ function rememberJob(job: string | null) {
   }
 }
 const ideas = ['Warung kopi saat hujan', 'Logo toko roti', 'Sawah Bali pagi hari', 'Kucing astronot']
-const looks = [
-  { label: 'Bebas', instruction: '' },
-  { label: 'Foto', instruction: 'fotografi realistis' },
-  { label: 'Ilustrasi', instruction: 'ilustrasi digital' },
-  { label: 'Cat air', instruction: 'lukisan cat air' },
-  { label: '3D', instruction: 'render 3D' },
-]
-const frames = [
-  { label: 'Persegi', ratio: '1:1', shape: 'square' },
-  { label: 'Potret', ratio: '3:4', shape: 'portrait' },
-  { label: 'Lanskap', ratio: '16:9', shape: 'landscape' },
-] as const
+
 
 export default function ImageView({ active }: { active: boolean }) {
   const [quota, setQuota] = useState<Quota | null>(null)
   const [check, setCheck] = useState(0)
   const [draft, setDraft] = useState('')
-  const [look, setLook] = useState(looks[0])
-  const [frame, setFrame] = useState<(typeof frames)[number]>(frames[0])
+
   const [previewFailed, setPreviewFailed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [jobId, setJobId] = useState<string | null>(null)
@@ -126,7 +114,7 @@ export default function ImageView({ active }: { active: boolean }) {
       const response = await fetch('/api/image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: look.instruction ? `${prompt}\n\nGaya visual: ${look.instruction}.` : prompt }),
+        body: JSON.stringify({ prompt }),
       })
       const data = await response.json()
       if (typeof data.remaining === 'number') setQuota({ limit: data.limit, remaining: data.remaining })
@@ -176,29 +164,12 @@ export default function ImageView({ active }: { active: boolean }) {
               ))}</div>
             </div>
 
-            <fieldset className={styles.field} disabled={pending}>
-              <legend>Gaya</legend>
-              <div className={styles.pills}>{looks.map((option) => (
-                <button key={option.label} type="button" aria-pressed={look === option} onClick={() => setLook(option)}>{option.label}</button>
-              ))}</div>
-            </fieldset>
-
-            <fieldset className={styles.field}>
-              <legend>Bingkai pratinjau</legend>
-              <div className={styles.frames}>{frames.map((option) => (
-                <button key={option.ratio} type="button" aria-pressed={frame === option} onClick={() => setFrame(option)}>
-                  <span className={styles[option.shape]} aria-hidden="true" />
-                  <span><strong>{option.label}</strong><small>{option.ratio}</small></span>
-                </button>
-              ))}</div>
-              <p className={styles.note}>Bingkai hanya mengubah tampilan. Seedream menghasilkan gambar asli persegi (2048 × 2048).</p>
-            </fieldset>
 
             <div className={styles.field}>
               {error && <p role="alert" className={chatStyles.error}>{error}</p>}
               {!quota && error && !pending && <button type="button" className={styles.secondary} onClick={() => setCheck((value) => value + 1)}>Cek jatah lagi</button>}
               <button type="submit" className={styles.generate} disabled={pending || !quota?.remaining || !draft.trim()}>
-                <Sparkles size={18} aria-hidden="true" />{pending ? 'Sedang menggambar…' : quota?.remaining === 0 ? 'Kesempatan habis' : 'Buat gambar'}
+                {pending ? 'Sedang dibuat…' : quota?.remaining === 0 ? 'Kesempatan habis' : 'Buat gambar'}
               </button>
               <p className={styles.note}>Maksimal dua gambar per IP. Gambar yang gagal dibuat tidak mengurangi jatah.</p>
             </div>
@@ -207,23 +178,21 @@ export default function ImageView({ active }: { active: boolean }) {
 
         <section className={styles.results} aria-label="Hasil gambar">
           <figure className={styles.preview}>
-            <div data-frame={frame.shape} className={styles.canvas} data-state={pending ? 'busy' : result ? 'done' : 'idle'}>
+            <div className={styles.canvas} data-state={pending ? 'busy' : result ? 'done' : 'idle'}>
               {pending ? <>
                 <span className={styles.glow} aria-hidden="true" /><span className={styles.shine} aria-hidden="true" />
                 <div role="status" className={styles.previewMessage}>
-                  <span className={`${styles.mark} ${styles.pulse}`}><Sparkles size={27} aria-hidden="true" /></span>
-                  <strong>Sedang menggambar…</strong>
+                  <strong>Raytech AI lagi bikinin gambar…</strong>
                   <span className={styles.progress} aria-hidden="true"><span /></span>
-                  <p>Menunggu hasil dari Seedream.</p>
                 </div>
               </> : result && !previewFailed ? (
-                // The temporary Helipod URL is displayed directly without Next image caching.
+                // Display the temporary URL directly without Next image caching.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={result.url} src={result.url} alt={result.prompt ? `Gambar hasil AI: ${result.prompt}` : 'Gambar hasil AI'} width={2048} height={2048} referrerPolicy="no-referrer" onError={() => setPreviewFailed(true)} />
               ) : <div className={styles.previewMessage}>
                 <span className={styles.mark}><ImageIcon size={26} aria-hidden="true" /></span>
                 <strong>{previewFailed ? 'Pratinjau tidak bisa dimuat' : 'Gambarmu akan muncul di sini'}</strong>
-                <p>{previewFailed ? 'Coba buka tautan gambar asli.' : 'Tulis deskripsi, pilih gaya, lalu tekan Buat gambar.'}</p>
+                <p>{previewFailed ? 'Coba buka tautan gambar asli.' : 'Tulis deskripsi, lalu tekan Buat gambar.'}</p>
               </div>}
             </div>
             {result && !pending && <figcaption className={styles.resultActions}>

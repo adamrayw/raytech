@@ -37,12 +37,12 @@ type Job = NonNullable<ReturnType<ReturnType<typeof openImageQuota>['job']>>
 
 const genericFailure = 'Gambar belum berhasil dibuat.'
 const knownErrors: Record<string, string> = {
-  insufficient_balance: 'Saldo AI Helipod tidak cukup. Coba lagi nanti.',
-  invalid_api_key: 'Akses ke Helipod belum tersedia. Coba lagi nanti.',
-  content_policy_violation: 'Helipod menolak deskripsi ini. Coba ubah isi deskripsinya.',
-  content_filter: 'Helipod menolak deskripsi ini. Coba ubah isi deskripsinya.',
-  rate_limit_exceeded: 'Helipod sedang menerima terlalu banyak permintaan. Coba lagi nanti.',
-  upstream_timeout: 'Helipod belum menyelesaikan gambar dalam batas waktu.',
+  insufficient_balance: 'Pembuatan gambar sedang tidak tersedia karena saldo layanan habis. Coba lagi nanti.',
+  invalid_api_key: 'Pembuatan gambar belum tersedia. Coba lagi nanti.',
+  content_policy_violation: 'Deskripsi ini tidak bisa diproses. Coba ubah isinya.',
+  content_filter: 'Deskripsi ini tidak bisa diproses. Coba ubah isinya.',
+  rate_limit_exceeded: 'Terlalu banyak permintaan gambar. Coba lagi sebentar.',
+  upstream_timeout: 'Pembuatan gambar melebihi batas waktu. Coba lagi nanti.',
   invalid_size: 'Ukuran gambar tidak didukung oleh model.',
   unsupported_model: 'Model gambar belum tersedia. Coba lagi nanti.',
 }
@@ -54,8 +54,8 @@ function providerError(status: number, code: unknown) {
   if (status === 402) return knownErrors.insufficient_balance
   if (status === 401 || status === 403) return knownErrors.invalid_api_key
   if (status === 429) return knownErrors.rate_limit_exceeded
-  if (status === 422) return 'Helipod tidak menerima deskripsi ini. Coba ubah isi deskripsinya.'
-  return 'Helipod tidak bisa membuat gambar ini. Coba lagi nanti.'
+  if (status === 422) return knownErrors.content_filter
+  return 'Gambar belum bisa dibuat. Coba lagi nanti.'
 }
 
 function imageUrl(value: unknown) {
@@ -114,7 +114,10 @@ export async function GET(request: Request) {
       await checkJob(settings, job)
       job = lookup() ?? job
     }
-    if (job.state === 'failed') return reply({ error: `${job.result} Jatah dikembalikan.`, ...count() }, 502)
+    if (job.state === 'failed') {
+      const message = job.result && !/helipod|seedream/i.test(job.result) ? job.result : genericFailure
+      return reply({ error: `${message} Jatah dikembalikan.`, ...count() }, 502)
+    }
     if (job.state === 'succeeded') return reply({ imageUrl: job.result, ...count() })
     return reply({ jobId, ...count() }, 202)
   } catch {
