@@ -3,7 +3,7 @@ import ChatView from './chat-view'
 
 export const metadata: Metadata = {
   title: 'Raytech Chat',
-  description: 'Ruang percakapan AI dari Raytech Labs.',
+  description: 'Ngobrol dengan AI dan buat gambar dari teks di Raytech Labs.',
   robots: { index: false, follow: false },
 }
 

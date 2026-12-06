@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, ArrowUp, Plus } from 'lucide-react'
-import { useCallback, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import ChatReply from './chat-reply'
 import ImageView from './image-view'
 import styles from './chat-view.module.css'
@@ -19,6 +19,22 @@ export default function ChatView() {
   const [showImage, setShowImage] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
+
+  useEffect(() => {
+    function readMode() {
+      setShowImage(window.location.hash === '#image-generation-panel')
+    }
+    readMode()
+    window.addEventListener('hashchange', readMode)
+    return () => window.removeEventListener('hashchange', readMode)
+  }, [])
+
+  function selectMode(image: boolean) {
+    const url = new URL(window.location.href)
+    url.hash = image ? 'image-generation-panel' : ''
+    window.history.replaceState(window.history.state, '', url)
+    setShowImage(image)
+  }
 
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -98,8 +114,8 @@ export default function ChatView() {
         <div className={styles.nav}>
           <Link href="/#labs" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Raytech Labs</Link>
           <nav className={styles.modes} aria-label="Alat Raytech Labs">
-            <button type="button" aria-pressed={!showImage} aria-controls="text-chat-panel" onClick={() => setShowImage(false)}>Chat</button>
-            <button type="button" aria-pressed={showImage} aria-controls="image-generation-panel" onClick={() => setShowImage(true)}>Buat Gambar</button>
+            <button type="button" aria-pressed={!showImage} aria-controls="text-chat-panel" onClick={() => selectMode(false)}>Chat</button>
+            <button type="button" aria-pressed={showImage} aria-controls="image-generation-panel" onClick={() => selectMode(true)}>Buat Gambar</button>
           </nav>
           {showImage ? <span className={styles.beta}>Beta</span> : (
             <button type="button" className={styles.newChat} onClick={reset} disabled={pending || (!hasChat && !draft && !error)}>

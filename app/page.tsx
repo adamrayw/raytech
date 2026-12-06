@@ -294,8 +294,11 @@ export default function Page() {
                 {t.chatBanner.cta}
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
               </a>
-              <p className="text-sm text-white/65">{t.chatBanner.note}</p>
+              <a href="/chat#image-generation-panel" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-cyan-300/40 px-4 py-2 text-sm font-semibold text-cyan-200 hover:bg-cyan-300/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 active:bg-cyan-300/15 sm:px-5">
+                {t.chatBanner.imageCta}
+              </a>
             </div>
+            <p className="mt-3 text-sm text-white/65">{t.chatBanner.note}</p>
           </div>
 
           <figure className="min-w-0 rounded-xl border border-white/10 bg-[#080a0d]">
