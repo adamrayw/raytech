@@ -72,6 +72,7 @@ export default function ImageView({ active }: { active: boolean }) {
       const data = await response.json()
       if (typeof data.remaining === 'number') setQuota({ limit: data.limit, remaining: data.remaining })
       if (!response.ok || typeof data.imageUrl !== 'string') {
+        if (typeof data.remaining !== 'number') setQuota(null)
         setError(data.error || 'Gambar belum berhasil dibuat.')
         return
       }
@@ -135,7 +136,7 @@ export default function ImageView({ active }: { active: boolean }) {
               <button type="submit" className={styles.generate} disabled={pending || !quota?.remaining || !draft.trim()}>
                 <Sparkles size={18} aria-hidden="true" />{pending ? 'Sedang menggambar…' : quota?.remaining === 0 ? 'Kesempatan habis' : 'Buat gambar'}
               </button>
-              <p className={styles.note}>Dua percobaan per IP. Setiap percobaan ke Helipod memakai satu kesempatan.</p>
+              <p className={styles.note}>Maksimal dua gambar per IP. Gambar yang gagal dibuat tidak mengurangi jatah.</p>
             </div>
           </form>
         </div>

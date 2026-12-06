@@ -87,6 +87,16 @@ export async function POST(request: Request) {
   if (remaining === null) return reply({ error: 'Jatah membuat gambar untuk IP ini sudah habis.', limit: IMAGE_LIMIT, remaining: 0 }, 429)
   const count = { limit: IMAGE_LIMIT, remaining }
 
+  const failed = (message: string) => {
+    try {
+      const remaining = withQuota(settings.file, (quota) => quota.release(settings.id))
+      return reply({ error: message, limit: IMAGE_LIMIT, remaining }, 502)
+    } catch {
+      console.error('[image] Failed to release quota reservation')
+      return reply({ error: 'Gambar gagal dibuat dan jatah belum bisa dikembalikan. Coba cek lagi nanti.' }, 503)
+    }
+  }
+
   try {
     const upstream = await fetch(ENDPOINT, {
       method: 'POST',
@@ -96,7 +106,16 @@ export async function POST(request: Request) {
       cache: 'no-store',
       redirect: 'error',
     })
-    if (!upstream.ok) return reply({ error: 'Helipod tidak bisa membuat gambar ini.', ...count }, 502)
+    if (!upstream.ok) {
+      const data = await upstream.json().catch(() => null)
+      const code = data?.error?.code
+      const knownCodes = ['insufficient_balance', 'invalid_api_key', 'invalid_size', 'invalid_n', 'unsupported_model', 'unsupported_parameter', 'rate_limit_exceeded', 'upstream_timeout']
+      console.warn('[image] Helipod rejected request', {
+        status: upstream.status,
+        code: knownCodes.includes(code) ? code : 'unclassified',
+      })
+      return failed('Helipod tidak bisa membuat gambar ini. Jatah tidak berkurang.')
+    }
     const data = await upstream.json()
     const image = data?.data?.[0]
     if (typeof image?.url !== 'string') throw new Error('Missing image URL')
@@ -104,6 +123,6 @@ export async function POST(request: Request) {
     if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid image URL')
     return reply({ imageUrl: url.href, ...count })
   } catch {
-    return reply({ error: 'Gambar belum berhasil dibuat. Layanan mungkin sedang sibuk.', ...count }, 502)
+    return failed('Gambar belum berhasil dibuat. Jatah tidak berkurang.')
   }
 }

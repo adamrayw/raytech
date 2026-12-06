@@ -34,6 +34,11 @@ test('shares two attempts across connections and keeps them after reopen', () =>
     try {
       assert.equal(reopened.remaining(a), 0)
       assert.equal(reopened.remaining(b), 2)
+      assert.equal(reopened.release(a), 1)
+      assert.equal(reopened.reserve(a), 0)
+      assert.equal(reopened.release(a), 1)
+      assert.equal(reopened.release(a), 2)
+      assert.equal(reopened.release(a), 2)
     } finally {
       reopened.close()
     }

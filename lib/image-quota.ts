@@ -30,7 +30,9 @@ export function openImageQuota(path: string) {
     const count = db.prepare('SELECT used FROM image_quota WHERE identity = ?')
     const take = db.prepare(`INSERT INTO image_quota (identity, used) VALUES (?, 1)
       ON CONFLICT(identity) DO UPDATE SET used = used + 1 WHERE used < ? RETURNING used`)
+    const giveBack = db.prepare('UPDATE image_quota SET used = MAX(used - 1, 0) WHERE identity = ? RETURNING used')
     return {
+      release: (id: string) => Math.max(0, IMAGE_LIMIT - Number(giveBack.get(id)?.used ?? 0)),
       remaining: (id: string) => Math.max(0, IMAGE_LIMIT - Number(count.get(id)?.used ?? 0)),
       reserve: (id: string) => {
         const row = take.get(id, IMAGE_LIMIT)

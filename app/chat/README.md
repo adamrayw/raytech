@@ -16,7 +16,7 @@ Percakapan hanya ada di memori tab dan hilang saat halaman dimuat ulang. Pesan t
 
 `/chat` memiliki mode **Image Generation**. `GET /api/image` membaca sisa jatah. `POST /api/image` menerima `{ "prompt": "..." }` dan mengirim satu permintaan ke [`seedream-image-v5.0-flash`](https://helipod.io/ai-image-generation/seedream-api), tanpa retry otomatis. Prompt dikirim ke Helipod. Hasil muncul melalui URL sementara dari Helipod.
 
-Batasnya dua percobaan total per IPv4 atau subnet IPv6 `/64`, tanpa reset berkala. Pengguna dengan jaringan/IP keluar yang sama bisa berbagi jatah. Ini bukan pengenal perangkat dan tidak mencegah pergantian jaringan atau VPN. Reservasi atomik masuk ke SQLite sebelum upstream dipanggil, jadi kegagalan atau timeout setelah reservasi tetap menggunakan jatah. Input yang ditolak sebelum reservasi tidak menggunakan jatah. Simpan database dan secret yang sama pada setiap deploy.
+Batasnya dua gambar berhasil per IPv4 atau subnet IPv6 `/64`, tanpa reset berkala. Pengguna dengan jaringan/IP keluar yang sama bisa berbagi jatah. Ini bukan pengenal perangkat dan tidak mencegah pergantian jaringan atau VPN. SQLite mereservasi slot secara atomik sebelum memanggil upstream dan mengembalikannya jika API tidak bisa mengirim hasil. Jika proses container mati di tengah request atau SQLite gagal menulis saat pengembalian, reservasi bisa tertinggal dan perlu dikoreksi manual. Kuota lama tidak dibedakan antara gagal dan berhasil, sehingga tidak bisa dipulihkan otomatis. Simpan database dan secret yang sama pada setiap deploy.
 
 ### VPS Docker (satu host)
 
