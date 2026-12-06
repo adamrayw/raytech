@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, ArrowUp, Image as ImageIcon, MessageCircle, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, Plus } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import ChatReply from './chat-reply'
 import ImageView from './image-view'
@@ -93,13 +93,13 @@ export default function ChatView() {
 
   return (
     <div className={`${styles.shell} ${hasChat ? styles.hasChat : ''}`}>
-      <div className={styles.aurora} aria-hidden="true"><span /><span /></div>
+      <div className={styles.aurora} aria-hidden="true" hidden={showImage}><span /><span /></div>
       <header className={styles.header}>
         <div className={styles.nav}>
           <Link href="/#labs" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Raytech Labs</Link>
           <nav className={styles.modes} aria-label="Alat Raytech Labs">
-            <button type="button" aria-pressed={!showImage} aria-controls="text-chat-panel" onClick={() => setShowImage(false)}><MessageCircle size={16} aria-hidden="true" /> Chat</button>
-            <button type="button" aria-pressed={showImage} aria-controls="image-generation-panel" onClick={() => setShowImage(true)}><ImageIcon size={16} aria-hidden="true" /> Buat Gambar</button>
+            <button type="button" aria-pressed={!showImage} aria-controls="text-chat-panel" onClick={() => setShowImage(false)}>Chat</button>
+            <button type="button" aria-pressed={showImage} aria-controls="image-generation-panel" onClick={() => setShowImage(true)}>Buat Gambar</button>
           </nav>
           {showImage ? <span className={styles.beta}>Beta</span> : (
             <button type="button" className={styles.newChat} onClick={reset} disabled={pending || (!hasChat && !draft && !error)}>

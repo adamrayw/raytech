@@ -1,6 +1,6 @@
 'use client'
 
-import { Image as ImageIcon } from 'lucide-react'
+
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import chatStyles from './chat-view.module.css'
 import styles from './image-view.module.css'
@@ -142,43 +142,41 @@ export default function ImageView({ active }: { active: boolean }) {
   return (
     <main id="image-generation-panel" className={chatStyles.scroller} hidden={!active}>
       <div className={styles.layout}>
-        <div className={styles.editor}>
-          <div className={styles.intro}>
-            <h1>Buat gambar dari teks</h1>
-            <p>Ceritakan gambar yang kamu mau, AI akan menggambarkannya untukmu.</p>
-          </div>
-
-          <div className={styles.quota} role="status">
-            <div><span>Kesempatan gratis</span><strong>{quota ? `${quota.remaining} dari ${quota.limit} tersisa` : error ? 'Jatah belum bisa diperiksa' : 'Memeriksa sisa kesempatan…'}</strong></div>
-            {quota && <div className={styles.meter} aria-hidden="true">
-              {Array.from({ length: quota.limit }, (_, index) => <span key={index} data-filled={index < quota.remaining} />)}
-            </div>}
-          </div>
-
-          <form className={styles.form} onSubmit={generate}>
-            <div className={styles.field}>
-              <div className={styles.fieldHead}><label htmlFor="image-prompt">Mau gambar apa?</label><span id="image-count">{draft.length}/{MAX_PROMPT}</span></div>
-              <textarea id="image-prompt" ref={field} value={draft} onChange={(event) => setDraft(event.target.value)} rows={4} maxLength={MAX_PROMPT} required readOnly={pending} aria-describedby="image-count" placeholder="Contoh: warung kopi kecil saat hujan, lampu kuning hangat, suasana sore" />
-              <div className={styles.ideas}><span>Butuh ide?</span>{ideas.map((idea) => (
-                <button key={idea} type="button" disabled={pending} onClick={() => { setDraft(idea); field.current?.focus() }}>{idea}</button>
-              ))}</div>
-            </div>
-
-
-            <div className={styles.field}>
-              {error && <p role="alert" className={chatStyles.error}>{error}</p>}
-              {!quota && error && !pending && <button type="button" className={styles.secondary} onClick={() => setCheck((value) => value + 1)}>Cek jatah lagi</button>}
-              <button type="submit" className={styles.generate} disabled={pending || !quota?.remaining || !draft.trim()}>
-                {pending ? 'Sedang dibuat…' : quota?.remaining === 0 ? 'Kesempatan habis' : 'Buat gambar'}
-              </button>
-              <p className={styles.note}>Maksimal dua gambar per IP. Gambar yang gagal dibuat tidak mengurangi jatah.</p>
-            </div>
-          </form>
+        <div className={styles.intro}>
+          <h1>Tulis idenya, <span>jadi gambar.</span></h1>
+          <p>Ceritakan gambar yang kamu mau, AI akan menggambarkannya untukmu.</p>
         </div>
+
+        <form className={styles.form} onSubmit={generate}>
+          <div className={styles.composer}>
+            <label htmlFor="image-prompt" className="sr-only">Deskripsi gambar</label>
+            <textarea id="image-prompt" ref={field} value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={MAX_PROMPT} required readOnly={pending} aria-describedby="image-count" placeholder="Contoh: warung kopi kecil saat hujan, lampu kuning hangat, suasana sore" />
+            <div className={styles.controls}>
+              <div className={styles.meta}>
+                <span className={styles.quota} role="status">
+                  {quota && <span className={styles.meter} aria-hidden="true">
+                    {Array.from({ length: quota.limit }, (_, index) => <span key={index} data-filled={index < quota.remaining} />)}
+                  </span>}
+                  {quota ? <span><strong>{quota.remaining}/{quota.limit}</strong> gratis</span> : error ? 'Jatah belum bisa diperiksa' : 'Memeriksa jatah…'}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span id="image-count"><span className="sr-only">Jumlah karakter: </span>{draft.length}/{MAX_PROMPT}</span>
+              </div>
+              <button type="submit" className={styles.generate} disabled={pending || !quota?.remaining || !draft.trim()}>
+                <span>{pending ? 'Sedang dibuat…' : quota?.remaining === 0 ? 'Jatah habis' : 'Buat gambar'}</span>
+              </button>
+            </div>
+          </div>
+          <div className={styles.ideas} aria-label="Contoh deskripsi">{ideas.map((idea) => (
+            <button key={idea} type="button" disabled={pending} onClick={() => { setDraft(idea); field.current?.focus() }}>{idea}</button>
+          ))}</div>
+          {error && <p role="alert" className={`${chatStyles.error} ${styles.feedback}`}>{error}</p>}
+          {!quota && error && !pending && <button type="button" className={styles.secondary} onClick={() => setCheck((value) => value + 1)}>Cek jatah lagi</button>}
+        </form>
 
         <section className={styles.results} aria-label="Hasil gambar">
           <figure className={styles.preview}>
-            <div className={styles.canvas} data-state={pending ? 'busy' : result ? 'done' : 'idle'}>
+            <div className={styles.canvas} data-state={pending ? 'busy' : result && !previewFailed ? 'done' : 'idle'}>
               {pending ? <>
                 <span className={styles.glow} aria-hidden="true" /><span className={styles.shine} aria-hidden="true" />
                 <div role="status" className={styles.previewMessage}>
@@ -189,22 +187,23 @@ export default function ImageView({ active }: { active: boolean }) {
                 // Display the temporary URL directly without Next image caching.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={result.url} src={result.url} alt={result.prompt ? `Gambar hasil AI: ${result.prompt}` : 'Gambar hasil AI'} width={2048} height={2048} referrerPolicy="no-referrer" onError={() => setPreviewFailed(true)} />
-              ) : <div className={styles.previewMessage}>
-                <span className={styles.mark}><ImageIcon size={26} aria-hidden="true" /></span>
-                <strong>{previewFailed ? 'Pratinjau tidak bisa dimuat' : 'Gambarmu akan muncul di sini'}</strong>
-                <p>{previewFailed ? 'Coba buka tautan gambar asli.' : 'Tulis deskripsi, lalu tekan Buat gambar.'}</p>
-              </div>}
+              ) : <>
+                <span className={styles.dots} aria-hidden="true" />
+                <span className={styles.glow} aria-hidden="true" />
+                <div className={styles.previewMessage}>
+                  <span className={styles.brand} aria-hidden="true"><span className={chatStyles.mark}>R</span></span>
+                  <strong>{previewFailed ? 'Pratinjau tidak bisa dimuat' : 'Gambarmu akan muncul di sini'}</strong>
+                  <p>{previewFailed ? 'Coba buka tautan gambar asli.' : 'Sebutkan objek, suasana, warna, dan sudut pandang supaya hasilnya lebih pas.'}</p>
+                </div>
+              </>}
             </div>
             {result && !pending && <figcaption className={styles.resultActions}>
               <a className={styles.secondary} href={result.url} target="_blank" rel="noreferrer">Buka gambar asli <span className="sr-only">(tab baru)</span></a>
               {Boolean(quota?.remaining) && <button type="button" className={styles.secondary} onClick={() => { setResult(null); setPreviewFailed(false); field.current?.focus() }}>Buat lagi</button>}
             </figcaption>}
           </figure>
-          <aside className={styles.tips}>
-            <h2>Tips biar hasilnya bagus</h2>
-            <p>Sebutkan objeknya, suasana, warna, dan sudut pandang. Misalnya: “kucing oranye tidur di jendela, cahaya pagi, tampak dari samping”.</p>
-          </aside>
         </section>
+        <p className={styles.note}>Maksimal dua gambar per IP. Gambar yang gagal dibuat tidak mengurangi jatah.</p>
       </div>
     </main>
   )
