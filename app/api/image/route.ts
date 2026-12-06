@@ -32,11 +32,91 @@ function unavailable() {
   return reply({ error: 'Pembuatan gambar belum tersedia. Coba lagi nanti.' }, 503)
 }
 
-export function GET(request: Request) {
+type Settings = NonNullable<ReturnType<typeof config>>
+type Job = NonNullable<ReturnType<ReturnType<typeof openImageQuota>['job']>>
+
+const genericFailure = 'Gambar belum berhasil dibuat.'
+const knownErrors: Record<string, string> = {
+  insufficient_balance: 'Saldo AI Helipod tidak cukup. Coba lagi nanti.',
+  invalid_api_key: 'Akses ke Helipod belum tersedia. Coba lagi nanti.',
+  content_policy_violation: 'Helipod menolak deskripsi ini. Coba ubah isi deskripsinya.',
+  content_filter: 'Helipod menolak deskripsi ini. Coba ubah isi deskripsinya.',
+  rate_limit_exceeded: 'Helipod sedang menerima terlalu banyak permintaan. Coba lagi nanti.',
+  upstream_timeout: 'Helipod belum menyelesaikan gambar dalam batas waktu.',
+  invalid_size: 'Ukuran gambar tidak didukung oleh model.',
+  unsupported_model: 'Model gambar belum tersedia. Coba lagi nanti.',
+}
+
+function providerError(status: number, code: unknown) {
+  const known = typeof code === 'string' && Object.hasOwn(knownErrors, code)
+  console.warn('[image] Helipod rejected request', { status, code: known ? code : 'unclassified' })
+  if (known) return knownErrors[code as string]
+  if (status === 402) return knownErrors.insufficient_balance
+  if (status === 401 || status === 403) return knownErrors.invalid_api_key
+  if (status === 429) return knownErrors.rate_limit_exceeded
+  if (status === 422) return 'Helipod tidak menerima deskripsi ini. Coba ubah isi deskripsinya.'
+  return 'Helipod tidak bisa membuat gambar ini. Coba lagi nanti.'
+}
+
+function imageUrl(value: unknown) {
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+async function checkJob(settings: Settings, job: Job) {
+  const { file, id, apiKey } = settings
+  if (!withQuota(file, (quota) => quota.claimCheck(id, job.id))) return
+  let response: Response
+  try {
+    response = await fetch(`${ENDPOINT}/${encodeURIComponent(job.upstream)}`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(8_000),
+      cache: 'no-store',
+      redirect: 'error',
+    })
+  } catch {
+    return
+  }
+  const data = await response.json().catch(() => null)
+  if (response.status === 410 || data?.status === 'failed') {
+    const error = response.status === 410 ? 'Tautan job sudah kedaluwarsa.' : providerError(response.status, data?.error?.code)
+    withQuota(file, (quota) => quota.finish(id, job.id, 'failed', error))
+    return
+  }
+  if (response.ok && data?.status === 'succeeded') {
+    const url = imageUrl(data?.data?.[0]?.url)
+    if (url) withQuota(file, (quota) => quota.finish(id, job.id, 'succeeded', url))
+    else withQuota(file, (quota) => quota.finish(id, job.id, 'failed', genericFailure))
+  }
+}
+
+export async function GET(request: Request) {
   const settings = config(request)
   if (!settings) return unavailable()
+  const { file, id } = settings
+  const jobId = new URL(request.url).searchParams.get('job')
+  const count = () => ({ limit: IMAGE_LIMIT, remaining: withQuota(file, (quota) => quota.remaining(id)) })
   try {
-    return reply({ limit: IMAGE_LIMIT, remaining: withQuota(settings.file, (quota) => quota.remaining(settings.id)) })
+    if (!jobId) {
+      const pending = withQuota(file, (quota) => quota.pendingJobs(id))
+      await Promise.all(pending.map((job) => checkJob(settings, job)))
+      return reply(count())
+    }
+    const lookup = () => withQuota(file, (quota) => quota.job(id, jobId))
+    let job = lookup()
+    if (!job) return reply({ error: 'Job gambar tidak ditemukan.', ...count() }, 404)
+    if (job.state === 'processing') {
+      await checkJob(settings, job)
+      job = lookup() ?? job
+    }
+    if (job.state === 'failed') return reply({ error: `${job.result} Jatah dikembalikan.`, ...count() }, 502)
+    if (job.state === 'succeeded') return reply({ imageUrl: job.result, ...count() })
+    return reply({ jobId, ...count() }, 202)
   } catch {
     return unavailable()
   }
@@ -101,27 +181,25 @@ export async function POST(request: Request) {
     const upstream = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { Authorization: `Bearer ${settings.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, prompt }),
-      signal: AbortSignal.timeout(105_000),
+      body: JSON.stringify({ model: MODEL, prompt, async: true }),
+      signal: AbortSignal.timeout(25_000),
       cache: 'no-store',
       redirect: 'error',
     })
     if (!upstream.ok) {
       const data = await upstream.json().catch(() => null)
-      const code = data?.error?.code
-      const knownCodes = ['insufficient_balance', 'invalid_api_key', 'invalid_size', 'invalid_n', 'unsupported_model', 'unsupported_parameter', 'rate_limit_exceeded', 'upstream_timeout']
-      console.warn('[image] Helipod rejected request', {
-        status: upstream.status,
-        code: knownCodes.includes(code) ? code : 'unclassified',
-      })
-      return failed('Helipod tidak bisa membuat gambar ini. Jatah tidak berkurang.')
+      return failed(`${providerError(upstream.status, data?.error?.code)} Jatah dikembalikan.`)
     }
     const data = await upstream.json()
-    const image = data?.data?.[0]
-    if (typeof image?.url !== 'string') throw new Error('Missing image URL')
-    const url = new URL(image.url)
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid image URL')
-    return reply({ imageUrl: url.href, ...count })
+    if (upstream.status === 202 || data?.status === 'processing') {
+      if (typeof data?.id !== 'string' || !/^req_[a-zA-Z0-9_-]{1,120}$/.test(data.id)) throw new Error('Invalid Helipod job ID')
+      const jobId = withQuota(settings.file, (quota) => quota.track(settings.id, data.id))
+      return reply({ jobId, ...count }, 202)
+    }
+    if (data?.status === 'failed') return failed(`${providerError(upstream.status, data?.error?.code)} Jatah dikembalikan.`)
+    const url = imageUrl(data?.data?.[0]?.url)
+    if (!url) throw new Error('Missing image URL')
+    return reply({ imageUrl: url, ...count })
   } catch {
     return failed('Gambar belum berhasil dibuat. Jatah tidak berkurang.')
   }

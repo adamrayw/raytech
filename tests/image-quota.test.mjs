@@ -39,6 +39,22 @@ test('shares two attempts across connections and keeps them after reopen', () =>
       assert.equal(reopened.release(a), 1)
       assert.equal(reopened.release(a), 2)
       assert.equal(reopened.release(a), 2)
+
+      assert.equal(reopened.reserve(a), 1)
+      assert.equal(reopened.reserve(a), 0)
+      const success = reopened.track(a, 'req_success')
+      const failure = reopened.track(a, 'req_failure')
+      assert.equal(reopened.job(b, success), undefined)
+      assert.equal(reopened.claimCheck(b, success), false)
+      assert.equal(reopened.claimCheck(a, success), true)
+      assert.equal(reopened.claimCheck(a, success), false)
+      assert.equal(reopened.pendingJobs(a).length, 2)
+      reopened.finish(a, success, 'succeeded', 'https://example.test/image.png')
+      reopened.finish(a, failure, 'failed', 'Refused')
+      reopened.finish(a, failure, 'failed', 'Duplicate poll')
+      assert.equal(reopened.remaining(a), 1)
+      assert.equal(reopened.pendingJobs(a).length, 0)
+      assert.equal(reopened.job(a, failure).result, 'Refused')
     } finally {
       reopened.close()
     }

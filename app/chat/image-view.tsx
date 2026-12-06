@@ -7,6 +7,16 @@ import styles from './image-view.module.css'
 
 type Quota = { limit: number; remaining: number }
 const MAX_PROMPT = 500
+const JOB_STORAGE = 'raytech_image_job'
+
+function rememberJob(job: string | null) {
+  try {
+    if (job) sessionStorage.setItem(JOB_STORAGE, job)
+    else sessionStorage.removeItem(JOB_STORAGE)
+  } catch {
+    // The current tab can still poll if browser storage is disabled.
+  }
+}
 const ideas = ['Warung kopi saat hujan', 'Logo toko roti', 'Sawah Bali pagi hari', 'Kucing astronot']
 const looks = [
   { label: 'Bebas', instruction: '' },
@@ -28,14 +38,26 @@ export default function ImageView({ active }: { active: boolean }) {
   const [look, setLook] = useState(looks[0])
   const [frame, setFrame] = useState<(typeof frames)[number]>(frames[0])
   const [previewFailed, setPreviewFailed] = useState(false)
-  const [pending, setPending] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [jobId, setJobId] = useState<string | null>(null)
+  const pending = submitting || Boolean(jobId)
   const [error, setError] = useState('')
   const [result, setResult] = useState<{ url: string; prompt: string } | null>(null)
   const running = useRef(false)
   const field = useRef<HTMLTextAreaElement>(null)
+  const jobPrompt = useRef('')
 
   useEffect(() => {
     if (!active || running.current) return
+    try {
+      const savedJob = sessionStorage.getItem(JOB_STORAGE)
+      if (savedJob) {
+        setJobId(savedJob)
+        return
+      }
+    } catch {
+      // No job can be restored without session storage.
+    }
     const controller = new AbortController()
     setQuota(null)
     setError('')
@@ -56,12 +78,49 @@ export default function ImageView({ active }: { active: boolean }) {
     return () => controller.abort()
   }, [active, check])
 
+  useEffect(() => {
+    if (!jobId) return
+    const url = `/api/image?job=${encodeURIComponent(jobId)}`
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout>
+    async function poll() {
+      try {
+        const response = await fetch(url, { signal: controller.signal, cache: 'no-store' })
+        const data = await response.json()
+        if (controller.signal.aborted) return
+        if (typeof data?.remaining === 'number') setQuota({ limit: data.limit, remaining: data.remaining })
+        if (response.status === 202) {
+          setError('')
+          timer = setTimeout(poll, 4_000)
+          return
+        }
+        if (response.status !== 404 && typeof data?.remaining !== 'number') throw new Error('Status unavailable')
+        if (response.ok && typeof data.imageUrl === 'string') {
+          setPreviewFailed(false)
+          setResult({ url: data.imageUrl, prompt: jobPrompt.current })
+          setError('')
+        } else {
+          setError(data.error || 'Gambar belum berhasil dibuat.')
+        }
+        rememberJob(null)
+        setJobId(null)
+      } catch {
+        if (controller.signal.aborted) return
+        setError('Status gambar belum bisa diperiksa. Raytech akan mengecek lagi tanpa mengirim ulang permintaan.')
+        timer = setTimeout(poll, 8_000)
+      }
+    }
+    timer = setTimeout(poll, 1_000)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [jobId])
+
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const prompt = draft.trim()
-    if (running.current || !quota?.remaining || !prompt) return
+    if (running.current || jobId || !quota?.remaining || !prompt) return
     running.current = true
-    setPending(true)
+    setSubmitting(true)
+    jobPrompt.current = prompt
     setError('')
     try {
       const response = await fetch('/api/image', {
@@ -71,6 +130,11 @@ export default function ImageView({ active }: { active: boolean }) {
       })
       const data = await response.json()
       if (typeof data.remaining === 'number') setQuota({ limit: data.limit, remaining: data.remaining })
+      if (response.status === 202 && typeof data.jobId === 'string') {
+        rememberJob(data.jobId)
+        setJobId(data.jobId)
+        return
+      }
       if (!response.ok || typeof data.imageUrl !== 'string') {
         if (typeof data.remaining !== 'number') setQuota(null)
         setError(data.error || 'Gambar belum berhasil dibuat.')
@@ -83,7 +147,7 @@ export default function ImageView({ active }: { active: boolean }) {
       setError('Koneksi terputus. Cek sisa kesempatan sebelum mencoba lagi.')
     } finally {
       running.current = false
-      setPending(false)
+      setSubmitting(false)
     }
   }
 
@@ -132,7 +196,7 @@ export default function ImageView({ active }: { active: boolean }) {
 
             <div className={styles.field}>
               {error && <p role="alert" className={chatStyles.error}>{error}</p>}
-              {!quota && error && <button type="button" className={styles.secondary} onClick={() => setCheck((value) => value + 1)}>Cek jatah lagi</button>}
+              {!quota && error && !pending && <button type="button" className={styles.secondary} onClick={() => setCheck((value) => value + 1)}>Cek jatah lagi</button>}
               <button type="submit" className={styles.generate} disabled={pending || !quota?.remaining || !draft.trim()}>
                 <Sparkles size={18} aria-hidden="true" />{pending ? 'Sedang menggambar…' : quota?.remaining === 0 ? 'Kesempatan habis' : 'Buat gambar'}
               </button>
@@ -155,7 +219,7 @@ export default function ImageView({ active }: { active: boolean }) {
               </> : result && !previewFailed ? (
                 // The temporary Helipod URL is displayed directly without Next image caching.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={result.url} src={result.url} alt={`Gambar hasil AI: ${result.prompt}`} width={2048} height={2048} referrerPolicy="no-referrer" onError={() => setPreviewFailed(true)} />
+                <img key={result.url} src={result.url} alt={result.prompt ? `Gambar hasil AI: ${result.prompt}` : 'Gambar hasil AI'} width={2048} height={2048} referrerPolicy="no-referrer" onError={() => setPreviewFailed(true)} />
               ) : <div className={styles.previewMessage}>
                 <span className={styles.mark}><ImageIcon size={26} aria-hidden="true" /></span>
                 <strong>{previewFailed ? 'Pratinjau tidak bisa dimuat' : 'Gambarmu akan muncul di sini'}</strong>
