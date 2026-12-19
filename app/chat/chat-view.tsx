@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, ArrowUp, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, Plus, Square } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import ChatReply from './chat-reply'
 import ImageView from './image-view'
 import styles from './chat-view.module.css'
 
 type Message = { role: 'user' | 'assistant'; content: string }
+type SendKind = 'send' | 'retry'
 
 const starters = [
   { label: 'Rapikan tulisan', prompt: 'Tolong rapikan tulisan berikut: ' },
@@ -15,10 +16,45 @@ const starters = [
   { label: 'Pelajari topik', prompt: 'Jelaskan secara sederhana tentang ' },
 ]
 
+const CHAT_STORAGE = 'raytech_chat_messages'
+const MAX_CONTEXT = 9
+const MAX_MESSAGE_LENGTH = 4000
+const MAX_SAVED = 40
+
+function isMessage(value: unknown): value is Message {
+  if (!value || typeof value !== 'object') return false
+  const message = value as Record<string, unknown>
+  return (message.role === 'user' || message.role === 'assistant') &&
+    typeof message.content === 'string' && message.content.trim().length > 0
+}
+
+function readStoredMessages(): Message[] {
+  try {
+    const raw = sessionStorage.getItem(CHAT_STORAGE)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter(isMessage).slice(-MAX_SAVED) : []
+  } catch {
+    return []
+  }
+}
+
 export default function ChatView() {
   const [showImage, setShowImage] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
+  const [pending, setPending] = useState(false)
+  const [stream, setStream] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState<number | null>(null)
+  const composer = useRef<HTMLTextAreaElement>(null)
+  const transcript = useRef<HTMLElement>(null)
+  const abort = useRef<AbortController | null>(null)
+  const partial = useRef('')
+  const frame = useRef(0)
+  const copyTimer = useRef(0)
+  const hasChat = messages.length > 0
+  const canSend = !pending && Boolean(draft.trim())
 
   useEffect(() => {
     function readMode() {
@@ -29,22 +65,31 @@ export default function ChatView() {
     return () => window.removeEventListener('hashchange', readMode)
   }, [])
 
+  useEffect(() => {
+    const restored = readStoredMessages()
+    if (restored.length) setMessages(restored)
+  }, [])
+
+  useEffect(() => {
+    if (!messages.length) return
+    try {
+      sessionStorage.setItem(CHAT_STORAGE, JSON.stringify(messages.slice(-MAX_SAVED)))
+    } catch {
+      // The conversation still works when the tab cannot store it.
+    }
+  }, [messages])
+
+  useEffect(() => () => {
+    window.clearTimeout(copyTimer.current)
+    if (frame.current) cancelAnimationFrame(frame.current)
+  }, [])
+
   function selectMode(image: boolean) {
     const url = new URL(window.location.href)
     url.hash = image ? 'image-generation-panel' : ''
     window.history.replaceState(window.history.state, '', url)
     setShowImage(image)
   }
-
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-  const composer = useRef<HTMLTextAreaElement>(null)
-  const transcript = useRef<HTMLElement>(null)
-  const hasChat = messages.length > 0
-  const canSend = !pending && Boolean(draft.trim())
-  const visibleMessages: { role: Message['role']; content: string | null }[] = pending
-    ? [...messages, { role: 'assistant', content: null }]
-    : messages
 
   useLayoutEffect(() => {
     const field = composer.current
@@ -60,43 +105,173 @@ export default function ChatView() {
 
   useLayoutEffect(() => {
     scrollToLatest()
-  }, [messages.length, pending, scrollToLatest, showImage])
+  }, [messages.length, pending, stream, scrollToLatest, showImage])
 
+  function lastPrompt(history: Message[]) {
+    const last = history.at(-1)
+    return last?.role === 'user' ? last.content : ''
+  }
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  function fallback(history: Message[], kind: SendKind) {
+    if (kind === 'retry') {
+      setMessages(history)
+      return
+    }
+    const content = lastPrompt(history)
+    setMessages(history.slice(0, -1))
+    setDraft(content)
+  }
+
+  function applyDelta(delta: string) {
+    partial.current += delta
+    if (frame.current) return
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0
+      setStream(partial.current)
+    })
+  }
+
+  function finish(answer: string, history: Message[]) {
+    partial.current = ''
+    setStream(null)
+    setMessages([...history, { role: 'assistant', content: answer }])
+  }
+
+  function handleEvent(event: string) {
+    for (const line of event.split('\n')) {
+      if (!line.startsWith('data:')) continue
+      const payload = line.slice(5).trim()
+      if (!payload || payload === '[DONE]') continue
+      let chunk: { choices?: { delta?: { content?: unknown } }[]; error?: unknown }
+      try {
+        chunk = JSON.parse(payload) as typeof chunk
+      } catch {
+        continue
+      }
+      if (chunk.error) throw new Error('Upstream stream error')
+      const delta = chunk.choices?.[0]?.delta?.content
+      if (typeof delta === 'string' && delta) applyDelta(delta)
+    }
+  }
+
+  async function readAnswer(body: ReadableStream<Uint8Array>) {
+    const reader = body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    try {
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n')
+        let end: number
+        while ((end = buffer.indexOf('\n\n')) !== -1) {
+          handleEvent(buffer.slice(0, end))
+          buffer = buffer.slice(end + 2)
+        }
+      }
+      buffer += decoder.decode().replace(/\r\n/g, '\n')
+      if (buffer.trim()) handleEvent(buffer)
+    } catch (cause) {
+      await reader.cancel().catch(() => undefined)
+      throw cause
+    } finally {
+      reader.releaseLock()
+    }
+  }
+
+  async function request(history: Message[], kind: SendKind = 'send') {
+    if (pending) return
+    setPending(true)
+    setStream('')
+    setError('')
+    setCopied(null)
+    partial.current = ''
+    const controller = new AbortController()
+    abort.current = controller
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify({
+          messages: history.slice(-MAX_CONTEXT).map((message) => ({
+            ...message, content: message.content.slice(0, MAX_MESSAGE_LENGTH),
+          })),
+        }),
+        signal: controller.signal,
+      })
+      if (!response.ok || !response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
+        const data = await response.json().catch(() => null) as { error?: unknown } | null
+        setError(typeof data?.error === 'string' ? data.error : 'Pesan belum terkirim. Coba lagi.')
+        fallback(history, kind)
+        return
+      }
+      await readAnswer(response.body)
+      const answer = partial.current.trim()
+      if (!answer) {
+        setError('Layanan AI tidak mengirim jawaban. Coba kirim ulang.')
+        fallback(history, kind)
+        return
+      }
+      finish(answer, history)
+    } catch {
+      if (controller.signal.aborted) {
+        const answer = partial.current.trim()
+        if (answer) finish(answer, history)
+        else fallback(history, kind)
+        return
+      }
+      const answer = partial.current.trim()
+      if (answer) {
+        finish(answer, history)
+        setError('Koneksi terputus. Jawaban mungkin belum lengkap.')
+      } else {
+        setError('Koneksi terputus. Coba kirim ulang pesanmu.')
+        fallback(history, kind)
+      }
+    } finally {
+      if (frame.current) {
+        cancelAnimationFrame(frame.current)
+        frame.current = 0
+      }
+      abort.current = null
+      partial.current = ''
+      setStream(null)
+      setPending(false)
+    }
+  }
+
+  function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canSend) return
-
     const content = draft.trim()
     const next: Message[] = [...messages, { role: 'user', content }]
     setMessages(next)
     setDraft('')
-    setError('')
-    setPending(true)
     composer.current?.focus()
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next.slice(-9).map((message) => ({
-          ...message, content: message.content.slice(0, 4000),
-        })) }),
-      })
-      const data = await response.json().catch(() => null)
-      if (!response.ok || typeof data?.answer !== 'string') {
+    void request(next, 'send')
+  }
 
-        setError(typeof data?.error === 'string' ? data.error : 'Pesan belum terkirim. Coba lagi.')
-        setMessages(messages)
-        setDraft(content)
-        return
-      }
-      setMessages([...next, { role: 'assistant', content: data.answer }])
+  function regenerate() {
+    if (pending || messages.at(-1)?.role !== 'assistant') return
+    const history = messages.slice(0, -1)
+    if (history.at(-1)?.role !== 'user') return
+    setMessages(history)
+    setError('')
+    void request(history, 'retry')
+  }
+
+  function stop() {
+    abort.current?.abort()
+  }
+
+  async function copy(index: number, content: string) {
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopied(index)
+      window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setCopied(null), 1800)
     } catch {
-      setError('Koneksi terputus. Coba kirim ulang pesanmu.')
-      setMessages(messages)
-      setDraft(content)
-    } finally {
-      setPending(false)
+      setError('Jawaban belum bisa disalin.')
     }
   }
 
@@ -104,6 +279,12 @@ export default function ChatView() {
     setMessages([])
     setDraft('')
     setError('')
+    setCopied(null)
+    try {
+      sessionStorage.removeItem(CHAT_STORAGE)
+    } catch {
+      // Nothing to clear when the tab cannot store history.
+    }
     composer.current?.focus()
   }
 
@@ -146,30 +327,40 @@ export default function ChatView() {
           </div>
         )}
         <div role="log" aria-label="Percakapan" className={`${styles.container} ${styles.messages}`}>
-          {visibleMessages.map((message, index) => (
+          {messages.map((message, index) => (
             <article key={index} className={`${styles.message} ${message.role === 'user' ? styles.user : styles.bot}`}>
               <h2 className="sr-only">{message.role === 'user' ? 'Kamu' : 'Raytech Chat'}</h2>
-              {message.role === 'assistant' && (
-                <span className={styles.mark} aria-hidden="true">
-                  R
-                  {message.content === null && (
-                    <svg className={styles.orbit} viewBox="0 0 34 34" fill="none">
-                      <rect className={styles.orbitTrack} x="1" y="1" width="32" height="32" rx="11" />
-                      <rect className={styles.orbitArc} x="1" y="1" width="32" height="32" rx="11" pathLength="100" />
-                    </svg>
-                  )}
-                </span>
-              )}
-              {message.content === null ? (
-                <div role="status" className={styles.typing}>
-                  <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
-                  Menyiapkan jawaban…
+              {message.role === 'assistant' && <span className={styles.mark} aria-hidden="true">R</span>}
+              {message.role === 'assistant' ? (
+                <div className={styles.answer}>
+                  <ChatReply content={message.content} />
+                  <div className={styles.answerActions}>
+                    <button type="button" className={styles.action} onClick={() => void copy(index, message.content)}>
+                      {copied === index ? 'Tersalin' : 'Salin'}
+                    </button>
+                    {!pending && index === messages.length - 1 && (
+                      <button type="button" className={styles.action} onClick={regenerate}>Ulangi</button>
+                    )}
+                  </div>
                 </div>
-              ) : message.role === 'assistant' ? (
-                <ChatReply content={message.content} animate={index === messages.length - 1} onProgress={scrollToLatest} />
               ) : <p>{message.content}</p>}
             </article>
           ))}
+          {pending && (
+            <article className={`${styles.message} ${styles.bot}`}>
+              <h2 className="sr-only">Raytech Chat</h2>
+              <span className={styles.mark} aria-hidden="true">R</span>
+              <div className={styles.answer}>
+                {stream ? <ChatReply content={stream} streaming /> : (
+                  <div role="status" className={styles.typing}>
+                    <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+                    Menyiapkan jawaban…
+                  </div>
+                )}
+              </div>
+            </article>
+          )}
+          <span className="sr-only" role="status">{copied === null ? '' : 'Jawaban disalin.'}</span>
         </div>
       </main>
 
@@ -177,7 +368,6 @@ export default function ChatView() {
 
       <footer className={styles.footer} hidden={showImage}>
         <form className={styles.container} onSubmit={send}>
-
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <div className={styles.composer}>
             <label htmlFor="chat-message" className="sr-only">Pesan</label>
@@ -185,13 +375,21 @@ export default function ChatView() {
               if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
               event.preventDefault()
               if (canSend) event.currentTarget.form?.requestSubmit()
-
-            }} readOnly={pending} rows={1} maxLength={4000} required placeholder="Tulis pesanmu…" />
-            <button type="submit" className={styles.send} disabled={!canSend} aria-label="Kirim pesan">
-              {pending ? <span className={styles.spinner} aria-hidden="true" /> : <ArrowUp size={16} strokeWidth={2.4} aria-hidden="true" />}
-            </button>
+            }} readOnly={pending} rows={1} maxLength={MAX_MESSAGE_LENGTH} required placeholder="Tulis pesanmu…" />
+            {pending ? (
+              <button type="button" className={styles.send} onClick={stop} aria-label="Hentikan jawaban">
+                <Square size={13} fill="currentColor" aria-hidden="true" />
+              </button>
+            ) : (
+              <button type="submit" className={styles.send} disabled={!canSend} aria-label="Kirim pesan">
+                <ArrowUp size={16} strokeWidth={2.4} aria-hidden="true" />
+              </button>
+            )}
           </div>
-          <p className={styles.note}>Riwayat hanya ada di tab ini. Jangan masukkan data sensitif.</p>
+          <p className={styles.note}>
+            Riwayat tersimpan di tab ini. Jangan masukkan data sensitif.
+            {messages.length > MAX_CONTEXT && ' Konteks jawaban memakai 9 pesan terakhir.'}
+          </p>
         </form>
       </footer>
     </div>

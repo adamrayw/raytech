@@ -6,11 +6,14 @@ Atur variabel berikut di `.env.local` pada root `raytech` untuk pengembangan, at
 
 - `HELIPOD_API_KEY`: kunci Helipod server-side. Gunakan kunci khusus Raytech Chat jika tersedia supaya kuotanya terpisah dari Signal.
 - `HELIPOD_MODEL`: opsional. Default `hy3`, sama dengan default chat Raytech Signal.
+- `CHAT_LIMIT_DB`: opsional. Path absolut SQLite untuk batas laju chat. Jika kosong, route memakai `IMAGE_QUOTA_DB`.
 
 
 Jangan commit nilai variabel tersebut dan jangan beri prefix `NEXT_PUBLIC_`. Jalankan `npm run dev`, lalu buka `/chat`. Tanpa API key yang dikonfigurasi, route tidak mengirim request ke Helipod.
 
-Percakapan hanya ada di memori tab dan hilang saat halaman dimuat ulang. Pesan terbaru dikirim ke Helipod untuk membentuk konteks jawaban. Siapa pun yang bisa membuka `/chat` dapat mengirim pesan. Batas permintaan chat dibagi bersama per proses, bukan per pengguna atau lintas instance. Untuk deployment publik, atur batas kuota di Helipod dan pertimbangkan pembatasan laju terpusat.
+Jawaban dikirim sebagai SSE (`text/event-stream`) dan tampil sambil ditulis. Percakapan disimpan di `sessionStorage` tab yang sama, jadi bertahan saat refresh dan hilang saat tab ditutup. Konteks yang dikirim ke Helipod hanya 9 pesan terakhir, dan batas itu ditampilkan di catatan bawah. Ada tombol hentikan saat jawaban berjalan, salin per jawaban, dan ulangi untuk jawaban terakhir.
+
+Batasnya 10 permintaan per menit per IPv4 atau subnet IPv6 `/64`, memakai header `X-Raytech-Client-IP` yang sama seperti fitur gambar. Identitas disimpan sebagai HMAC di SQLite (`CHAT_LIMIT_DB`, atau `IMAGE_QUOTA_DB` bila kosong), bukan IP mentah. Jika SQLite tidak bisa dibuka, batas jatuh ke memori per proses. Ini bukan pengenal pengguna dan tidak membatasi biaya total, jadi tetap atur batas kuota dan biaya di Helipod.
 
 ## Image Generation
 

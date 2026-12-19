@@ -118,6 +118,10 @@
 .user { align-self: flex-end; max-width: 80%; animation: rise .2s var(--ease) backwards; }
 .user p { background: var(--surface-2); border: 1px solid var(--border); padding: 10px 15px; border-radius: 16px 16px 4px 16px; white-space: pre-wrap; }
 .bot { display: flex; align-items: flex-start; gap: 14px; }
+.answer { flex: 1; min-width: 0; }
+.answerActions { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; margin-left: -8px; }
+.action { display: inline-flex; align-items: center; min-height: 32px; padding-inline: 8px; border-radius: 7px; color: var(--muted); font-size: 12px; transition: color .2s, background .2s; }
+.action:hover { color: var(--text); background: var(--surface); }
 .reply { position: relative; min-width: 0; min-height: 28px; flex: 1; }
 .reply :where(p, ul, ol, pre, blockquote, hr, h1, h2, h3, h4, h5, h6) + * { margin-top: .75em; }
 .reply :where(h1, h2, h3, h4, h5, h6, strong) { font-weight: 650; }
@@ -211,6 +215,10 @@
   .user { max-width: 90%; }
   .hasChat .messages { padding-top: 24px; }
   .bot { gap: 10px; }
+}
+
+@media (pointer: coarse) {
+  .action { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
